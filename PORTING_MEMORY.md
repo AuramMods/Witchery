@@ -2,6 +2,12 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Release scope (2026-11-28)
+
+- Prioritize all Witchery features working in Forge 1.20.1 survival, multiplayer, and the Auram pack. Use the original source as the feature inventory and accept modern behavior and visual adaptations. Legacy-world import and exact 1.7.10 parity are outside the release scope. Preserve reliable saves for the 1.20.1 port.
+- Follow the [Forge 1.20.1 release gates](PORTING.md#forge-1201-release-gates). Reuse the existing survival and two-client fixtures to exercise normal gameplay on the exact reobfuscated release candidate.
+- The candidate in `build/qa-forge-release/candidate.jar` has SHA-256 `e98dc6327f08484cf0263966596d39af1ed49140d214031bacdac1f9599d6aec`. Local Java 17 data generation and reobfuscation passed. Clean Forge resumed the pending Oven batch and collected the ash and fume. Two clients passed the Dream, death, reconnect and restart workflow on this candidate. The muted Werevillager test reopened the saved farmer, saw the localized `Farmer` title, and completed a trade. The preceding build passed all 728 required GameTests. Continue with the candidate checks in the `qa-forge-release` profiles.
+
 ## Held models and use poses (2026-11-28)
 
 - The Mystic Branch, Huntsman Spear, Cane Sword, and Hand Crossbow use the original held geometry and grip transforms. The Crossbow applies draw animation using the equipped entity's use state. Forge provides the outer hand poses and the left-hand mirror. Default items, dropped items, frames and altar displays use the existing sprites. [Held model comparisons](PORTING.md#mystic-branch-huntsman-spear-cane-sword-and-hand-crossbow-held-models-2026-11-28)

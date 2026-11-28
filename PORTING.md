@@ -7,13 +7,27 @@
 - Check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before hunting for source details.
 - Run `./gradlew runData` before a separate `./gradlew jar` invocation when generated resources change. The data run can stage the previous resources before writing the new files. The `jar` invocation reprocesses them and reobfuscates without deploying into Auram.
 
+## Forge 1.20.1 Release Gates
+
+- [ ] Verify the full feature inventory is available through the normal 1.20.1 gameplay paths. Use the manifest and the recorded milestones to identify missing features, unusable assets, progression blockers, and defects in the current implementation.
+- [ ] Run local Java 17 data generation, `jar reobfJar`, and `runGameTestServer`. Keep a copy and SHA-256 of the candidate for runtime testing.
+- [ ] Replay early, midgame, and endgame survival milestones with the exact candidate on clean Forge and copied Auram. Record supplies used in the fixtures and exercise features through their ordinary actions. Cover the Oven, altar and powered machines, brews and rites, Dream and its workshop, Torment, Mirror, the transformation tracks, and the bosses.
+- [ ] Rejoin compatible Forge 1.20.1 worlds after a dedicated restart with active work in progress. Verify player and world state over normal saves and multiplayer transitions, including death, reconnect, and dimension travel with two clients.
+- [ ] Recheck the supported Auram integrations and configs on the candidate, then publish the tested JAR and record its final commit and verification results.
+
+Use the 0.24.1 source to identify features and progression dependencies. Forge adaptations and differences in tuning, animation, rendering details, and equivalent behavior are acceptable when the features work. The existing 1.7.10 conversion results document the cases already tested. Expanding or completing original-world imports is outside the release scope.
+
+Candidate `e98dc6327f08484cf0263966596d39af1ed49140d214031bacdac1f9599d6aec` is frozen at `build/qa-forge-release/candidate.jar`. Java 17 data generation and reobfuscation passed. The clean Forge client reopened the survival Oven save at 37 of 180 cook ticks from a saved 13, then took the ash and fume through the ordinary menu. Both launch profiles used the same candidate. See `build/qa-forge-release/early-survival/check-candidate.log`.
+
+Two clean Forge survival clients on the same candidate verified scrying, Dream travel and waking, death and respawn, a live reconnect, and a dedicated restart. Both clients saw the saved size and could reopen the Taglock view after restart. The fixture supplied the Taglock, Brew of Sleeping, Icy Needle, and resizing effect. The clients ran in muted hidden windows. See `build/qa-forge-release/multiplayer/{verify-final,restart-final}.log`.
+
 ## Remaining Release Verification (2026-11-27)
 
-The copied Auram survival replay reached both rank-ten transformations and completed Torment, Mirror, Leonard, and Death using the fixture assistance recorded in each milestone. The November 27 multiplayer replay covers the original packet intents on an earlier package. The open work below tracks behavior and visuals against 0.24.1, specialized save fields, and the replay on the final JAR.
+The copied Auram survival replay reached both rank-ten transformations and completed Torment, Mirror, Leonard, and Death using the fixture assistance recorded in each milestone. The November 27 multiplayer replay covers the original packet intents on an earlier package. This section keeps the prior verification results and remaining reference comparisons alongside the [current release gates](#forge-1201-release-gates).
 
-Audit each remaining behavior family against the original inventory before building a candidate. Use focused local checks during implementation and group packaged clean Forge and copied Auram checks by milestone. Exercise isolated client profiles when a check requires rendering or a connected player.
+Use focused local checks during implementation and group packaged clean Forge and copied Auram checks by milestone. Exercise isolated client profiles when a check requires rendering or a connected player.
 
-- [ ] Close the behavior rows under Phase 4 against the 0.24.1 inventory. For each open row, list the legacy actions and the matching modern handlers, cite the existing comparisons, and record any missing behavior or explicit adaptation. Fix the uncovered cases and verify their normal gameplay entry points. The crafting grids, Circle Magic offerings, and fixed workstation registry comparisons are recorded below.
+- Phase 4 reference comparisons. Use these to locate gameplay gaps in the current port. The crafting grids, Circle Magic offerings, and fixed workstation registry comparisons are recorded below.
   - [x] Close the Circle Magic behavior pass. The original recipe source matches all 96 IDs and 39 completion classes in the [completion comparison](PORTING_MANIFEST.md#circle-magic-completion-classes). Its 29 milestone links cover the handlers and their adaptations. The final package replay still exercises the normal Circle Magic path in survival.
   - [x] Account for the 169 Cauldron mixing keys and 15 fixed cast keys. The running 0.24.1 registry assigned all 184 entries to the action families listed in the manifest. The identity and cost comparison still matches all 168 flattened mixing entries.
   - [x] Compare Cauldron behavior against the action families. The recorded checks cover modifier order, direct and diluted exposure, and each ritual delivery path.
@@ -33,9 +47,9 @@ Audit each remaining behavior family against the original inventory before build
     - [x] Verify circle checks before effect capacity on saved Tongue of Dog and Taglock casts. Both dedicated profiles reopened nine pending casts. Four missing rings caused trigger refunds and preserved the batches. Five valid casts completed, including the Nether Brick case with an unused Waystone.
     - [x] Restore active Cauldron batches with inactive entries. The original accepted Gunpowder, transferred three portions, and bottled the full list. Clean Forge and copied Auram match the recipe order, tint, and altar power after restart. The Forge tests also cover replacement of an existing dispersal, matching bucket top-ups, and the position of the trigger in a resumed Mutandis cast.
     - [x] Restore rain droplet descent and impact through deep water. Clean Forge and copied Auram matched both original current samples and the flight checkpoints. The saved Cold droplet reopened at tick 400 and froze both bottom water cells on flight tick 550, as in 0.24.1.
-  - [ ] Close the remaining visual cases in Phase 2 using the registered items, blocks, entities, and equipment as the inventory. Record the remaining differences in models, states, and poses with their packaged client checks.
+  - Phase 2 lists remaining visual comparisons with the original release.
   - [x] [Restore Dream's inheritance of the Overworld generator](#dream-terrain-inheritance-2026-11-28). Fresh worlds follow the selected terrain, earlier saves keep their recorded Dream generator, and a higher-priority datapack can supply its own Dream terrain.
-- [ ] Close the specialized save migration cases under Legacy Save Fixtures. Use the original entity, block-entity, player, and item serializers to identify fields still lacking a disposition. Reuse the completed registry and subtype coverage, then verify the remaining active state and nested payloads through 1.7.10 import or ordinary 1.20.1 loading as applicable. Save and reopen the fixtures.
+- Specialized save compatibility work completed so far.
   - [x] Map all 34 original [block-entity save overrides](PORTING_MANIFEST.md#block-entity-serializer-inventory) to their Forge readers and existing verification. Recover [mounted skull state](#mounted-skull-state-in-earlier-forge-saves-2026-11-28) on an ordinary load of a converted chunk.
   - [x] Map all 52 original [entity save overrides](PORTING_MANIFEST.md#entity-serializer-inventory) to their Forge readers and existing verification. Restore [saved Broom headings, projectile payloads and active timers](#resumed-entity-saves-and-timers-2026-11-28).
   - [x] Map the original [item serializers](PORTING_MANIFEST.md#item-serializer-inventory) to the Forge readers. Recover [unresolved Brew Bag and Urn bottles](#pending-bottles-in-portable-inventories-2026-11-28) after menu edits, an Urn upgrade, and a dedicated restart with the captured registry.
@@ -50,7 +64,7 @@ Audit each remaining behavior family against the original inventory before build
   - [x] Recover [vanilla creature identities used by Taglocks and leashes](#vanilla-creature-taglock-and-leash-recovery-2026-11-27) from earlier converted saves.
   - [x] Preserve [Mog's Quiver arrows](#mogs-quiver-arrows-2026-11-28) saved in original chunk regions and verify the marked hits after an ordinary restart.
   - [x] Restore [pending Witchery village pieces](#pending-witchery-village-pieces-in-imported-worlds-2026-11-28) in original saves and retain prior placement across an ordinary restart.
-- [ ] Run the final data generation, reobfuscated build, and regression replay. Use that exact JAR for clean Forge and copied Auram, record the survival progression and any fixture supplies, and rerun the 19 original packet intents using their modern equivalents where applicable. Cover two-client state across death, reconnects, dimension travel, and dedicated restarts. Recheck the documented optional integrations and configuration, then record the downloadable artifact, tested build, and results.
+- Recorded survival and integration milestones that inform the final JAR replay.
   - [x] Replay the [naturally sourced Oven start](#naturally-sourced-oven-replay-2026-11-27) on the current package, including the first active batch across a dedicated restart and collection of Oak, Birch, and Spruce fumes.
   - [x] Continue the same clean Forge save through [naturally sourced Mutandis](#naturally-sourced-mutandis-on-the-oven-save-2026-11-27). The survival client threw the three offerings into the basin and collected six portions.
   - [x] Obtain Rowan and [craft and assemble the six-block Altar](#naturally-sourced-rowan-and-altar-2026-11-27) on that same save.
@@ -546,6 +560,12 @@ Audit each remaining behavior family against the original inventory before build
 - The 0.24.1 client model supplies the Zombie apparition's forward arms and right-handed shoulder pivots during a swing. Clean Forge matched all 48 sampled values across four poses. The preceding package matched 22. The registered renderer submitted 168 vertices for an apparition assigned to the survival viewer and zero for one assigned to another player. The fixture summoned the three entities and positioned the client. It ran hidden, unfocused, and muted with OpenAL No Output.
 - Copied Auram used the same reobfuscated JAR on both sides. It matched all 24 shoulder coordinates and all four fireball vertices exactly. The largest difference across the 24 arm angles was 0.000002265 radians. The client produced the same Smoke result and drew the two apparition assignments as 168 and zero vertices. The fixture force-loaded its platform and raised the apparitions' health after the first two expired during recipe indexing. The client stayed hidden and unfocused at master volume zero.
 - The original 1.7.10 renderer and model samples, baseline and package captures, and comparison are in `build/qa-soulfire-apparitions/`. Local Java 17 packaging, reobfuscation, and all 680 required Forge GameTests passed.
+
+### Creeper and Spider apparitions and Werevillager trading (2026-11-28)
+
+- Witchery supplies the Creeper apparition's original leg positions and gait phases and the Spider apparition's original leg texture mapping. The Werevillager uses the earlier robe length and sleeve mapping with the modern biome, profession, hat and rank layers.
+- The muted clean Forge survival client saw its two assigned apparitions and drew neither when assigned to the other fixture player. The same client reopened the saved desert farmer, saw its biome and profession layers, and traded 20 supplied wheat for one emerald through the ordinary trade screen. The merchant title displayed `Farmer`. The server raised the saved offer uses from one to two and flushed the inventory. Captures and logs are under `build/qa-vanilla-derived-poses/`.
+- The clean Forge comparison matched 936 original quads across six poses of each changed model. The Werevillager also drew the modern hat parts. Copied Auram loaded the previous candidate's models and drew different Creeper and Bat poses in that profile. Its capture ran before the live entities reached the client. The clean Forge live fixture verified the viewer restriction on the new candidate.
 
 ## Light and Otherwhere Infusions (2026-11-20)
 
@@ -3961,6 +3981,8 @@ See the current [release checklist](#remaining-release-verification-2026-11-27) 
 
 ## Phase Checklist
 
+The comparison rows retain historical parity work and its evidence. The [Forge 1.20.1 release gates](#forge-1201-release-gates) describe the active scope.
+
 ### Phase 0 - Discovery + Inventory (complete)
 - [x] Map legacy startup lifecycle (`preInit/init/postInit/serverLoad`).
 - [x] Enumerate legacy block registrations.
@@ -4164,11 +4186,11 @@ See the current [release checklist](#remaining-release-verification-2026-11-27) 
 
 ### Phase 5 - Integration + Stabilization
 - [x] Record the modern counterparts, empty hooks, and retired APIs for the original mod integrations. The manifest records their behavior and the release checklist tracks the packaged matrix.
-- [ ] Save migration / missing mapping strategy.
+- [ ] Verify normal saves and compatibility between Forge 1.20.1 port builds.
 - [ ] Balance and progression validation.
 - [ ] Multiplayer sync and desync hardening.
 - [ ] Test matrix + release checklist.
 
 ## Immediate Next Actions
 
-The active progression, migration and release checks are listed under [Remaining Release Verification](#remaining-release-verification-2026-11-27).
+The active work is listed under [Forge 1.20.1 Release Gates](#forge-1201-release-gates).

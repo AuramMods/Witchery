@@ -49,16 +49,14 @@ import art.arcane.witchery.entity.LostSoul;
 import art.arcane.witchery.entity.Wolfman;
 import art.arcane.witchery.client.renderer.LeonardRenderer;
 import art.arcane.witchery.client.renderer.IllusionRenderer;
+import art.arcane.witchery.client.renderer.WereVillagerRenderer;
 import art.arcane.witchery.client.renderer.BrewProjectileRenderer;
 import art.arcane.witchery.client.renderer.BrewOverlayLayer;
 import art.arcane.witchery.client.renderer.GrenadeRenderer;
 import art.arcane.witchery.client.renderer.QuartzProjectileRenderer;
 import art.arcane.witchery.client.renderer.SoulfireRenderer;
-import net.minecraft.client.model.CreeperModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.SpiderModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import art.arcane.witchery.client.model.DreamSpiritModel;
 import art.arcane.witchery.client.model.EarmuffsModel;
 import art.arcane.witchery.client.model.SpectralUndeadModel;
@@ -167,7 +165,6 @@ import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.BatRenderer;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -257,6 +254,9 @@ public final class WitcheryClient {
             event.registerLayerDefinition(WitchClothingModel.layerId(style), () -> WitchClothingModel.layer(style));
         }
         event.registerLayerDefinition(BabaYagaModel.LAYER, BabaYagaModel::layer);
+        event.registerLayerDefinition(IllusionRenderer.CREEPER_LAYER, IllusionRenderer::creeperLayer);
+        event.registerLayerDefinition(IllusionRenderer.SPIDER_LAYER, IllusionRenderer::spiderLayer);
+        event.registerLayerDefinition(WereVillagerRenderer.LAYER, WereVillagerRenderer::layer);
         event.registerLayerDefinition(MandrakeModel.LAYER, MandrakeModel::layer);
         event.registerLayerDefinition(MindrakeModel.LAYER, MindrakeModel::layer);
         event.registerLayerDefinition(NightmareModel.LAYER, NightmareModel::layer);
@@ -368,7 +368,7 @@ public final class WitcheryClient {
         event.registerEntityRenderer(WitcheryEntities.HELLHOUND.get(), HellhoundRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.HORNED_HUNTSMAN.get(), HornedHuntsmanRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.WOLFMAN.get(), context -> new WolfmanRenderer<>(context, Wolfman::attackTicks));
-        event.registerEntityRenderer(WitcheryEntities.WERE_VILLAGER.get(), VillagerRenderer::new);
+        event.registerEntityRenderer(WitcheryEntities.WERE_VILLAGER.get(), WereVillagerRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.ATTACK_BAT.get(), BatRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.SCRY_EYE.get(), NoopRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.MANDRAKE.get(), MandrakeRenderer::new);
@@ -377,10 +377,8 @@ public final class WitcheryClient {
         event.registerEntityRenderer(WitcheryEntities.SPIRIT.get(), context -> new DreamSpiritRenderer<>(context, DreamSpirit::color));
         event.registerEntityRenderer(WitcheryEntities.LOST_SOUL.get(), context -> new DreamSpiritRenderer<>(context, LostSoul::color));
         event.registerEntityRenderer(WitcheryEntities.LEONARD.get(), LeonardRenderer::new);
-        event.registerEntityRenderer(WitcheryEntities.ILLUSION_CREEPER.get(), context ->
-                new IllusionRenderer<>(context, new CreeperModel<>(context.bakeLayer(ModelLayers.CREEPER)), "creeper"));
-        event.registerEntityRenderer(WitcheryEntities.ILLUSION_SPIDER.get(), context ->
-                new IllusionRenderer<>(context, new SpiderModel<>(context.bakeLayer(ModelLayers.SPIDER)), "spider"));
+        event.registerEntityRenderer(WitcheryEntities.ILLUSION_CREEPER.get(), IllusionRenderer::creeper);
+        event.registerEntityRenderer(WitcheryEntities.ILLUSION_SPIDER.get(), IllusionRenderer::spider);
         event.registerEntityRenderer(WitcheryEntities.ILLUSION_ZOMBIE.get(), IllusionRenderer::zombie);
         event.registerEntityRenderer(WitcheryEntities.SPECTRE.get(), context -> new SpectralUndeadRenderer(context, "spectre", false));
         event.registerEntityRenderer(WitcheryEntities.BANSHEE.get(), context -> new SpectralUndeadRenderer(context, "banshee", false));

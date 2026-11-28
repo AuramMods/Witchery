@@ -22,16 +22,16 @@ If a dependency is missing from the cache, rerun the command locally without `--
 
 ## What This Project Is For
 
-- Rebuild Witchery on modern Forge without losing legacy content coverage.
-- Preserve legacy registry names/content where practical to reduce migration risk.
-- Port wide first (all systems present), then deepen behavior/parity.
+- Make the full Witchery feature set playable in Forge 1.20.1 survival and multiplayer.
+- Preserve existing Forge 1.20.1 saves and support the Auram modpack.
+- Use the original Witchery as the feature inventory and adapt mechanics to modern Forge where practical.
 
 Legacy source used for porting lives in:
 - `/Users/cyberpwn/development/workspace/AuramMods/Witchery/old-1.7.10`
 
 ## Current Porting Status
 
-The Forge 1.20.1 port builds and runs on clean Forge and the copied Auram profile. The same Auram survival save reached Death, Dream, Torment, and Mirror and completed the vampire and werewolf trials through rank ten. The fixtures and remaining legacy parity, migration, and release checks are tracked in the [porting plan](PORTING.md).
+The Forge 1.20.1 port builds and runs on clean Forge and the copied Auram profile. The same Auram survival save reached Death, Dream, Torment, and Mirror and completed the vampire and werewolf trials through rank ten. The [porting plan](PORTING.md#forge-1201-release-gates) tracks the remaining gameplay and release checks. Importing original 1.7.10 worlds is outside the release scope.
 
 Inventory baseline from manifest:
 - Blocks: `121`
@@ -90,7 +90,4 @@ git status --short
 
 ## Goal
 
-Get to a complete 1.20.1 Witchery port with:
-- Full registry surface present
-- Stable compile/build
-- Progressive visual/behavior parity against 1.7.10
+Ship a local build of Witchery for Forge 1.20.1 with working progression, multiplayer, and save persistence. Verify the release JAR on clean Forge and the Auram modpack.
