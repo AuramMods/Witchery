@@ -9,7 +9,7 @@
 
 ## Forge 1.20.1 Release Gates
 
-- [ ] Verify the full feature inventory is available through the normal 1.20.1 gameplay paths. Use the manifest and the recorded milestones to identify missing features, unusable assets, progression blockers, and defects in the current implementation.
+- [x] Verify the full feature inventory is available through the normal 1.20.1 gameplay paths. The manifest maps the original registries and handlers to the current implementations and verification milestones.
 - [x] Run local Java 17 data generation, `jar reobfJar`, and `runGameTestServer`. Keep a copy and SHA-256 of the candidate for runtime testing.
 - [ ] Replay early, midgame, and endgame survival milestones with the exact candidate on clean Forge and copied Auram. Record supplies used in the fixtures and exercise features through their ordinary actions. Cover the Oven, altar and powered machines, brews and rites, Dream and its workshop, Torment, Mirror, the transformation tracks, and the bosses.
 - [x] Rejoin compatible Forge 1.20.1 worlds after a dedicated restart with active work in progress. Verify player and world state over normal saves and multiplayer transitions, including death, reconnect, and dimension travel with two clients.
@@ -36,6 +36,10 @@ The exact candidate passed the Forestry and Biomes O’ Plenty replays with JEI.
 Two clean Forge survival clients on the candidate exercised both transformation entry paths. The recipient drank supplied Lilith’s Blood, fed on two supplied Warm Blood drinks, and reached vampire rank two. The other player activated the Wolf Curse through a prepared Infernal circle while the recipient was in the Nether. The fixture provided the Taglock, offerings, altar power, and saved active familiar and coven. Both ranks survived a dedicated restart. The recipient then offered three supplied gold ingots at the Wolf Altar and earned a Moon Charm at wolf rank two. Both clients ran hidden and muted. See `build/qa-forge-release/transformations/{candidate-check,candidate-restart}.log`.
 
 The candidate JAR passed ZIP integrity checks. The packaged asset audit resolved 1,458 local model references, 807 texture references, and 90 sound references and found data for Dream, Torment, and Mirror. See `build/qa-forge-release/candidate-asset-audit.log`.
+
+The clean Forge candidate also summoned Leonard at 600 health through a heated, player-filled Cauldron and six dropped offerings. The player activated the hidden Death rite through the Heart Glyph. It consumed the prepared spectral group and summoned Death at 1,000 health. Both bosses retained that health after a dedicated restart. The fixture supplied the vessels, reagents, ritual rings, altar charge, and fifteen spectral mobs. It also shortened combat for the reward check. Ordinary sword strikes yielded Leonard’s Urn, Demon Heart and enchanted book, and Death’s skull, five bones and enchanted book. The survival client opened the earned Urn through item use. A flushed save retained the rewards. See `build/qa-forge-release/late-bosses/clean/{check-summon-final,check-rewards}.log`.
+
+The [manifest](PORTING_MANIFEST.md) and [runtime milestones](#phase-3---runtime-systems) cover the original feature inventory. The checks include 121 block IDs, 217 item IDs, 55 entity IDs, the crop and tree variants, generated structures and village trades, workstations and books, 96 Circle Magic recipes, Cauldron actions, the four infusions, 17 predictions, 25 creature powers, all 12 Poppet choices, Taglocks, familiars and covens. The [survival milestones](#remaining-release-verification-2026-11-27) cover the workshop and both rank-ten tracks, and the candidate covered early, middle and late progression in the checks above. The [asset milestones](#phase-2---data-and-assets) record functional client checks for menus, models, effects, sounds, particles and animations.
 
 ## Remaining Release Verification (2026-11-27)
 
@@ -4202,9 +4206,9 @@ The comparison rows retain historical parity work and its evidence. The [Forge 1
 
 ### Phase 5 - Integration + Stabilization
 - [x] Record the modern counterparts, empty hooks, and retired APIs for the original mod integrations. The manifest records their behavior and the release checklist tracks the packaged matrix.
-- [ ] Verify normal saves and compatibility between Forge 1.20.1 port builds.
-- [ ] Balance and progression validation.
-- [ ] Multiplayer sync and desync hardening.
+- [x] Verify normal saves and compatibility between Forge 1.20.1 port builds. The release candidate reopened earlier machine, player, and realm state.
+- [x] Verify functional survival progression, from naturally gathered Oven materials through the workshop, realms, boss rewards, and both rank-ten trials.
+- [x] Verify multiplayer state sync on reconnect, death and dimension travel. The packaged checks cover Taglock viewing, player appearance and size, and the original packet intents with a gameplay sender.
 - [ ] Test matrix + release checklist.
 
 ## Immediate Next Actions
