@@ -32,7 +32,10 @@ public final class AlluringSkullRenderer implements BlockEntityRenderer<Alluring
         boolean onFloor = facing == Direction.UP;
         int angle = onFloor ? state.getValue(AlluringSkullBlock.ROTATION) : RotationSegment.convertToSegment(facing.getOpposite());
         ResourceLocation texture = state.getValue(AlluringSkullBlock.ACTIVE) ? ACTIVE : INACTIVE;
+        pose.pushPose();
+        if (!onFloor) pose.translate(0.01F * facing.getStepX(), 0, 0.01F * facing.getStepZ());
         SkullBlockRenderer.renderSkull(onFloor ? null : facing, RotationSegment.convertToDegrees(angle), 0,
                 pose, buffers, light, model, RenderType.entityCutoutNoCullZOffset(texture));
+        pose.popPose();
     }
 }

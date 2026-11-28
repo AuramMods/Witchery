@@ -301,7 +301,6 @@ public final class WitcheryClient {
         event.registerLayerDefinition(BrazierRenderer.LAYER, BrazierRenderer::layer);
         event.registerLayerDefinition(FetishRenderer.SCARECROW, FetishRenderer::scarecrowLayer);
         event.registerLayerDefinition(FetishRenderer.TRENT, FetishRenderer::trentLayer);
-        event.registerLayerDefinition(FetishRenderer.LADDER, FetishRenderer::ladderLayer);
         event.registerLayerDefinition(KettleRenderer.LAYER, KettleRenderer::layer);
         event.registerLayerDefinition(DistilleryRenderer.LAYER, DistilleryRenderer::layer);
         event.registerLayerDefinition(LeechChestRenderer.LAYER, LeechChestRenderer::layer);
@@ -444,8 +443,6 @@ public final class WitcheryClient {
                 context -> new FetishRenderer(context, FetishRenderer.SCARECROW));
         event.registerBlockEntityRenderer(WitcheryBlockEntities.fetish("trent").get(),
                 context -> new FetishRenderer(context, FetishRenderer.TRENT));
-        event.registerBlockEntityRenderer(WitcheryBlockEntities.fetish("witchsladder").get(),
-                context -> new FetishRenderer(context, FetishRenderer.LADDER));
         event.registerBlockEntityRenderer(WitcheryBlockEntities.DEMON_HEART.get(), DemonHeartRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.MIRROR.get(), MirrorBlockRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.ROOM_MIRROR.get(), MirrorBlockRenderer::new);

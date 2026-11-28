@@ -2,13 +2,19 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Fetishes, mounted skulls, and altar displays (2026-11-28)
+
+- Both mounted skull renderers preserve the original wall offset. The Scarecrow and Trent Effigy use the original UV mapping and spectral opacity, and the Trent has the original limb and branch angles. Witch's Ladder has the original four crossed faces and the flat item icon. Placed sprites stay half-size and a stored Cobblestone block uses the original quarter size. [Placed and carried model comparison](PORTING.md#fetish-mounted-skull-and-altar-display-rendering-2026-11-28)
+- The muted clean Forge survival client activated an Alluring Skull, dyed a Scarecrow magenta, and mounted an Arthana with nine damage and marker 42. All three changes survived a dedicated restart. The reopened client repeated the checks for 1,200 skull quads, 6,344 Scarecrow and Trent quads, 32 Witch's Ladder quads, and 824 altar display quads. Captures are under `build/qa-mounted-skull-rendering/`.
+- The same JAR passed the full rendering comparison in copied Auram. Its dedicated server confirmed and saved all three survival interactions after the fixture waited for the server to acknowledge each click. Local Java 17 data generation, reobfuscation, and all 728 required GameTests passed. The SHA-256 is `097129c9fe95c29a0cee24d6cebb9e7598363704e3aa0c7d5f8dd8d4d95bd6b1`.
+- The original held-item models and the packaged baseline are under `build/qa-legacy-held-items/`. The legacy Mystic Branch uses 36 held quads, and the current Branch uses its flat icon in both hands. The packaged baseline matched all 2,448 original Hand Crossbow quads across both hands, two viewpoints, and the empty and five loaded types. The original renderer trace records 48 first- and third-person views across all four items, including draw boundaries, strike phases, and the Cane Sword's deployed poses. The drawn Cane Sword has 22 current quads and 24 original quads.
+
 ## Statue of Worship rendering (2026-11-28)
 
 - The placed and carried skin and stone layers share the original small biped pose and original tints. The item keeps its owner name while the renderer uses wide Steve. In-world bindings select the owner's skin, and the stone layer follows the wide or slim arms. [Statue of Worship comparison](PORTING.md#statue-of-worship-rendering-2026-11-28)
 - Clean Forge matched all 1,764 quad positions and verified both texture layers. The muted background client placed the supplied bound statue in survival and saw the same owner skin after a dedicated restart. The server reported the owner's name and UUID on placement. The reobfuscated package with SHA-256 `f059b520d517b6399caa79f496e491a45d86b19ec3ec95686bce17eacddae65d` and the validation logs are under `build/qa-worship-and-placed-items/`.
 - Copied Auram matched all 2,772 quad positions and texture mappings across the same views and the six additional Tinkers' Construct item contexts. The survival placement displayed the bound player's skin and saved the name and UUID. Both background clients ran with master volume zero and OpenAL's No Output device.
 - Local Java 17 data generation, JAR reobfuscation, and all 728 required Forge GameTests passed.
-- The mounted skull comparison under `build/qa-mounted-skull-rendering/` checked 1,200 quads across 80 original and packaged states. All 960 floor quads and both variants of each texture matched. The 240 wall quads are displaced by 0.01 blocks. Forge's vanilla renderer offsets the skulls 0.25 blocks from the center and both legacy renderers use a 0.24-block offset.
 
 ## Statue and Leech Chest rendering (2026-11-28)
 
