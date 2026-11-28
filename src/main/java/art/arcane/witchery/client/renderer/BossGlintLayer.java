@@ -31,7 +31,7 @@ public final class BossGlintLayer<T extends LivingEntity, M extends EntityModel<
     private final Tint tint;
 
     enum Tint {
-        HUNTSMAN(0, 0.5F, 0), PATRON(0.2F, 0.7F, 0.7F);
+        HUNTSMAN(0, 0.5F, 0), PATRON(0.2F, 0.7F, 0.7F), CANE(0.5F, 0.25F, 0.8F);
 
         private final float red;
         private final float green;

@@ -1,5 +1,6 @@
 package art.arcane.witchery.item;
 
+import art.arcane.witchery.client.renderer.LegacyHeldItemRenderer;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,8 +16,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Tiers;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public final class HuntsmanSpearItem extends GuardingSwordItem {
     private static final UUID RESIST_KNOCKBACK = UUID.fromString("032f4b80-ad10-11e3-a5e2-0800200c9a66");
@@ -28,6 +31,11 @@ public final class HuntsmanSpearItem extends GuardingSwordItem {
         attributes = ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(mainHand)
                 .put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(RESIST_KNOCKBACK, "Huntsman's Spear",
                         1, AttributeModifier.Operation.ADDITION)).build();
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(LegacyHeldItemRenderer.extension(LegacyHeldItemRenderer.Kind.SPEAR));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package art.arcane.witchery.item;
 
 import art.arcane.witchery.block.PlacedItemBlock;
+import art.arcane.witchery.client.renderer.LegacyHeldItemRenderer;
 import art.arcane.witchery.infusion.SymbolSpell;
 import art.arcane.witchery.registry.WitcherySounds;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +20,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+
+import java.util.function.Consumer;
 
 public final class MysticBranchItem extends Item {
     private static final String DRAWING = "WITCMysticBranchDrawing";
@@ -27,6 +31,11 @@ public final class MysticBranchItem extends Item {
 
     public MysticBranchItem() {
         super(new Properties().stacksTo(1).rarity(Rarity.RARE));
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(LegacyHeldItemRenderer.extension(LegacyHeldItemRenderer.Kind.BRANCH));
     }
 
     @Override

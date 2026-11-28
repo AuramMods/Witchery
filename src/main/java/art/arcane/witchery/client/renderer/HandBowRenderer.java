@@ -14,7 +14,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +30,9 @@ public final class HandBowRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                              int light, int overlay) {
         HandBowItem.Ammo ammo = HandBowItem.loaded(stack);
-        int drawnTicks = ammo == null ? windUpTicks(stack) : 20;
+        var holder = HeldItemPose.holder(stack);
+        boolean using = HeldItemPose.using(holder, stack);
+        int drawnTicks = ammo != null ? 20 : using && holder.isShiftKeyDown() ? holder.getTicksUsingItem() : 0;
         boolean drawn = drawnTicks > 10;
         boolean drawing = drawnTicks > 5;
         setLimbs("_left", drawn, drawing);
@@ -45,10 +46,16 @@ public final class HandBowRenderer extends BlockEntityWithoutLevelRenderer {
         bow.getChild("splitting_head").visible = ammo == HandBowItem.Ammo.SPLITTING;
 
         pose.pushPose();
-        pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.ZP.rotationDegrees(180));
-        var vertices = ItemRenderer.getFoilBufferDirect(buffers, RenderType.entityCutout(TEXTURE), false, stack.hasFoil());
-        bow.render(pose, vertices, light, overlay);
+        HeldItemPose.apply(pose, context, stack, using);
+        HeldItemPose.grip(pose, -51, -81, 0.125F - 0.03F, 0.12F - 0.13F, -0.85F + 0.13F);
+        if (context.firstPerson()) {
+            if (using) {
+                pose.mulPose(Axis.YP.rotationDegrees(-25));
+                pose.translate(0, 0.1, 0);
+            }
+            pose.translate(0.2, 0.1, 0);
+        }
+        bow.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, overlay);
         pose.popPose();
     }
 
@@ -58,12 +65,6 @@ public final class HandBowRenderer extends BlockEntityWithoutLevelRenderer {
         bow.getChild("inner_string" + side).z = drawn ? -1 : drawing ? -2 : -4;
         bow.getChild("middle_string" + side).z = drawn ? 0 : drawing ? -2 : -4;
         bow.getChild("outer_string" + side).z = drawn ? -2 : drawing ? -3 : -4;
-    }
-
-    private static int windUpTicks(ItemStack stack) {
-        var player = Minecraft.getInstance().player;
-        return player != null && player.isShiftKeyDown() && player.getUseItem() == stack
-                ? player.getTicksUsingItem() : 0;
     }
 
     private static LayerDefinition geometry() {

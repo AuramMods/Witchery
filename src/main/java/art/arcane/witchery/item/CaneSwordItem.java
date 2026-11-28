@@ -1,5 +1,6 @@
 package art.arcane.witchery.item;
 
+import art.arcane.witchery.client.renderer.LegacyHeldItemRenderer;
 import art.arcane.witchery.registry.WitcherySounds;
 import art.arcane.witchery.vampirism.Vampirism;
 import com.google.common.collect.ImmutableMultimap;
@@ -21,9 +22,11 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class CaneSwordItem extends GuardingSwordItem {
     private static final String BLADE_DEPLOYED = "WITCBladeDeployed";
@@ -35,6 +38,12 @@ public final class CaneSwordItem extends GuardingSwordItem {
     public CaneSwordItem() {
         super(Tiers.DIAMOND, 4, ATTACK_SPEED, new Properties().rarity(Rarity.RARE));
     }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(LegacyHeldItemRenderer.extension(LegacyHeldItemRenderer.Kind.CANE));
+    }
+
 
     public static boolean isDrawn(ItemStack stack) {
         return stack.getItem() instanceof CaneSwordItem && stack.getTag() != null && stack.getTag().getBoolean(BLADE_DEPLOYED);

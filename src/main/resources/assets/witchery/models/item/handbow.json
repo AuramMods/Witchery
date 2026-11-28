@@ -1,10 +1,11 @@
 {
   "loader": "forge:separate_transforms",
   "textures": {"particle": "witchery:item/handbow"},
-  "base": {"parent": "witchery:item/handbow_in_hand"},
+  "base": {"parent": "witchery:item/handbow_icon"},
   "perspectives": {
-    "gui": {"parent": "witchery:item/handbow_icon"},
-    "ground": {"parent": "witchery:item/handbow_icon"},
-    "fixed": {"parent": "witchery:item/handbow_icon"}
+    "firstperson_righthand": {"parent": "witchery:item/handbow_in_hand"},
+    "firstperson_lefthand": {"parent": "witchery:item/handbow_in_hand"},
+    "thirdperson_righthand": {"parent": "witchery:item/handbow_in_hand"},
+    "thirdperson_lefthand": {"parent": "witchery:item/handbow_in_hand"}
   }
 }
