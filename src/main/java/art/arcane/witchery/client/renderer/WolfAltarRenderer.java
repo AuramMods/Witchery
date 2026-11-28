@@ -31,14 +31,20 @@ public final class WolfAltarRenderer implements BlockEntityRenderer<WolfAltarBlo
     @Override
     public void render(WolfAltarBlockEntity altar, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        draw(model, altar.getBlockState().getValue(WolfAltarBlock.FACING), pose, buffers, light, overlay);
+        draw(altar.getBlockState().getValue(WolfAltarBlock.FACING), 1.5, 1, pose, buffers, light, overlay);
     }
 
-    public static void draw(ModelPart model, Direction facing, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public void renderItem(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        draw(Direction.SOUTH, 0.6, 0.6F, pose, buffers, light, overlay);
+    }
+
+    private void draw(Direction facing, double height, float scale, PoseStack pose, MultiBufferSource buffers,
+                      int light, int overlay) {
         pose.pushPose();
-        pose.translate(0.5, 1.5, 0.5);
+        pose.translate(0.5, height, 0.5);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.YP.rotationDegrees(facing.toYRot() - 180));
+        pose.scale(scale, scale, scale);
         model.render(pose, buffers.getBuffer(RenderType.entityCutout(TEXTURE)), light, overlay);
         pose.popPose();
     }

@@ -45,21 +45,21 @@ public final class LeechChestRenderer implements BlockEntityRenderer<LeechChestB
     public static LayerDefinition layer() {
         MeshDefinition mesh = new MeshDefinition();
         var root = mesh.getRoot();
-        root.addOrReplaceChild("body", CubeListBuilder.create().mirror().texOffs(0, 0).addBox(0, 0, 0, 14, 9, 14),
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(0, 0, 0, 14, 9, 14),
                 PartPose.offset(1, 7, 1));
-        root.addOrReplaceChild("back_left", CubeListBuilder.create().mirror().texOffs(28, 24).addBox(-6, -5, -6, 6, 5, 6),
+        root.addOrReplaceChild("back_left", CubeListBuilder.create().texOffs(28, 24).addBox(-6, -5, -6, 6, 5, 6),
                 PartPose.offset(14, 7, 14));
-        root.addOrReplaceChild("back_right", CubeListBuilder.create().mirror().texOffs(0, 24).addBox(0, -5, -6, 6, 5, 6),
+        root.addOrReplaceChild("back_right", CubeListBuilder.create().texOffs(0, 24).addBox(0, -5, -6, 6, 5, 6),
                 PartPose.offset(2, 7, 14));
-        root.addOrReplaceChild("front_left", CubeListBuilder.create().mirror().texOffs(28, 36).addBox(-6, -5, 0, 6, 5, 6),
+        root.addOrReplaceChild("front_left", CubeListBuilder.create().texOffs(28, 36).addBox(-6, -5, 0, 6, 5, 6),
                 PartPose.offset(14, 7, 2));
-        root.addOrReplaceChild("front_right", CubeListBuilder.create().mirror().texOffs(0, 36).addBox(0, -5, 0, 6, 5, 6),
+        root.addOrReplaceChild("front_right", CubeListBuilder.create().texOffs(0, 36).addBox(0, -5, 0, 6, 5, 6),
                 PartPose.offset(2, 7, 2));
-        root.addOrReplaceChild("sac_one", CubeListBuilder.create().mirror().texOffs(0, 8).addBox(0, 0, 0, 2, 3, 1),
+        root.addOrReplaceChild("sac_one", CubeListBuilder.create().texOffs(0, 8).addBox(0, 0, 0, 2, 3, 1),
                 PartPose.offset(3, 8, 0));
-        root.addOrReplaceChild("sac_two", CubeListBuilder.create().mirror().texOffs(0, 3).addBox(0, 0, 0, 3, 2, 1),
+        root.addOrReplaceChild("sac_two", CubeListBuilder.create().texOffs(0, 3).addBox(0, 0, 0, 3, 2, 1),
                 PartPose.offset(9, 13, 0));
-        root.addOrReplaceChild("sac_three", CubeListBuilder.create().mirror().texOffs(0, 0).addBox(0, 0, 0, 2, 1, 1),
+        root.addOrReplaceChild("sac_three", CubeListBuilder.create().texOffs(0, 0).addBox(0, 0, 0, 2, 1, 1),
                 PartPose.offset(9, 9, 0));
         return LayerDefinition.create(mesh, 64, 64);
     }

@@ -42,7 +42,7 @@ public final class WolfAltarItem extends BlockItem {
         public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
             var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(display);
-            if (renderer instanceof WolfAltarRenderer statue) statue.render(display, 0, pose, buffers, light, overlay);
+            if (renderer instanceof WolfAltarRenderer statue) statue.renderItem(pose, buffers, light, overlay);
         }
     }
 }

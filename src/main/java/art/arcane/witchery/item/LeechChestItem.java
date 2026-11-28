@@ -58,7 +58,7 @@ public final class LeechChestItem extends BlockItem {
                                  int light, int overlay) {
             var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(display);
             if (renderer instanceof LeechChestRenderer chest) {
-                chest.renderModel(Direction.SOUTH, 0, LeechSamples.names(stack.getTag()).size(), pose, buffers, light, overlay);
+                chest.renderModel(Direction.SOUTH, 0, 0, pose, buffers, light, overlay);
             }
         }
     }

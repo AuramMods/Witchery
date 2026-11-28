@@ -44,7 +44,7 @@ public final class StatueGoddessItem extends BlockItem {
         public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
             var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(display);
-            if (renderer instanceof StatueGoddessRenderer statue) statue.render(display, 0, pose, buffers, light, overlay);
+            if (renderer instanceof StatueGoddessRenderer statue) statue.renderItem(pose, buffers, light, overlay);
         }
     }
 }

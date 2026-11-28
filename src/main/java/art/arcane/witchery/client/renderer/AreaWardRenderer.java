@@ -29,13 +29,13 @@ public final class AreaWardRenderer implements BlockEntityRenderer<AreaWardBlock
             Witchery.MODID, "textures/block/statuemandrake.png");
     private final ModelPart model;
     private final RenderType renderType;
-    private final double footOffset;
+    private final double placedHeight;
 
     public AreaWardRenderer(BlockEntityRendererProvider.Context context, AreaWardBlockEntity.Kind kind) {
         boolean wolf = kind == AreaWardBlockEntity.Kind.DIRECTED;
         model = context.bakeLayer(wolf ? WOLF_LAYER : MandrakeModel.LAYER);
         renderType = RenderType.entityCutoutNoCull(wolf ? WOLF_TEXTURE : MANDRAKE_TEXTURE);
-        footOffset = wolf ? 0.01 : 0.005;
+        placedHeight = wolf ? 0.76 : 0.755;
     }
 
     public static LayerDefinition wolfLayer() {
@@ -65,16 +65,18 @@ public final class AreaWardRenderer implements BlockEntityRenderer<AreaWardBlock
     @Override
     public void render(AreaWardBlockEntity ward, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        draw(ward.getBlockState().getValue(AreaWardBlock.FACING), 0.5F, pose, buffers, light, overlay);
+        draw(ward.getBlockState().getValue(AreaWardBlock.FACING), placedHeight, 0.5F, pose, buffers, light, overlay);
     }
 
     public void renderItem(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        draw(Direction.SOUTH, 0.3F, pose, buffers, light, overlay);
+        // The original item transform translates by 1.5 model units after the dummy statue is scaled.
+        draw(Direction.SOUTH, placedHeight - 0.45, 0.3F, pose, buffers, light, overlay);
     }
 
-    private void draw(Direction facing, float scale, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private void draw(Direction facing, double height, float scale, PoseStack pose, MultiBufferSource buffers,
+                      int light, int overlay) {
         pose.pushPose();
-        pose.translate(0.5, 1.5 * scale + footOffset, 0.5);
+        pose.translate(0.5, height, 0.5);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.YP.rotationDegrees(facing.toYRot() - 180));
         pose.scale(scale, scale, scale);

@@ -2,11 +2,17 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Statue and Leech Chest rendering (2026-11-28)
+
+- The original Goddess and Leech Chest boxes use their unmirrored texture mappings. The Goddess, Wolf Altar, and both ward statues use the original carried transform inside the Forge display pose. The Leech Chest item draws the original closed mesh and lists stored names in the tooltip. The placed chest displays the synchronized sacs. [Model and animation comparison](PORTING.md#statue-and-leech-chest-rendering-2026-11-28)
+- Clean Forge and copied Auram matched all 7,512 quads, including 64 lid, facing and sample combinations. A survival use opened the normal menu and showed the player's new sample at full opening and after closing. Both dedicated servers recovered the sample after restart, and the clean Forge client rendered it again. The Leech Chest's explicit renderer declaration survives Auram's vanilla Chest model replacement. Local data generation, reobfuscation, and all 728 Forge GameTests passed. The tested package has SHA-256 `18482ca2c5fdb1bde0578a94c602f204c5b932b3cefe87a54aa57a5a317aa448`.
+- The same clean Forge package matched all 3,696 Coffin and hunting trap quads and all 16 trap opacity cases. The original matching textures and shadowed Bear Trap cases are recorded in the [Coffin and hunting trap comparison](PORTING.md#coffin-and-hunting-trap-rendering-2026-11-28).
+- The next Statue of Worship comparison is under `build/qa-worship-and-placed-items/`. The original has a three-quarter-scale head and half-scale body and hat, with both arms holding the original pose. Both skin and stone use that mesh. The current north-facing skin matched none of the 42 original quad positions, and the current item drew its baked placeholder. The native trace records both layers, transforms, and tints.
+
 ## Stockade, Witch Vine and Pit Grass rendering (2026-11-28)
 
 - Stockades use the original per-direction texture crops and hide stacked faces according to the matching rows above and below. Witch Vine keeps the two original faces, the local biome's foliage tint and a flat item sprite. Pit Grass uses the original Fast and Fancy overlay distinction and the Forge grass disguise under snow. [Terrain renderer comparison](PORTING.md#stockade-witch-vine-and-pit-grass-rendering-2026-11-28)
 - Clean Forge checked 837 quads, including the survival placement that exposed a twelve-quad ledge. Copied Auram matched the same live ledge. Both profiles matched all 832 expected quads after dedicated restarts. Local Java 17 data generation, reobfuscation, and all 728 required GameTests passed. The tested JAR has SHA-256 `a16814142773f6cd58904578ce908fecda33c8106a5fb552fbff634cd22875f0`.
-- The next statue comparison is under `build/qa-statue-model-followup/`. Clean Forge matched all 1,352 placed quads from both ward statues and the Wolf Altar across the four facings. The Goddess matched all 54 positions per facing, with two matching texture mappings per facing. Its original model sets mirror after creating each box, and the current layer mirrors the boxes at creation. Continue with the Goddess texture mapping, carried statue views, and the remaining tile renderers in the manifest.
 
 ## Cauldron bowl and liquid surface (2026-11-28)
 
