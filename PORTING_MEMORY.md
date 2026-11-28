@@ -2,6 +2,12 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Stockade, Witch Vine and Pit Grass rendering (2026-11-28)
+
+- Stockades use the original per-direction texture crops and hide stacked faces according to the matching rows above and below. Witch Vine keeps the two original faces, the local biome's foliage tint and a flat item sprite. Pit Grass uses the original Fast and Fancy overlay distinction and the Forge grass disguise under snow. [Terrain renderer comparison](PORTING.md#stockade-witch-vine-and-pit-grass-rendering-2026-11-28)
+- Clean Forge checked 837 quads, including the survival placement that exposed a twelve-quad ledge. Copied Auram matched the same live ledge. Both profiles matched all 832 expected quads after dedicated restarts. Local Java 17 data generation, reobfuscation, and all 728 required GameTests passed. The tested JAR has SHA-256 `a16814142773f6cd58904578ce908fecda33c8106a5fb552fbff634cd22875f0`.
+- The next statue comparison is under `build/qa-statue-model-followup/`. Clean Forge matched all 1,352 placed quads from both ward statues and the Wolf Altar across the four facings. The Goddess matched all 54 positions per facing, with two matching texture mappings per facing. Its original model sets mirror after creating each box, and the current layer mirrors the boxes at creation. Continue with the Goddess texture mapping, carried statue views, and the remaining tile renderers in the manifest.
+
 ## Cauldron bowl and liquid surface (2026-11-28)
 
 - The original bowl and four angled feet use the same baked geometry for the placed block and carried item. The animated brew surface uses the exact synchronized tank amount and tint. Saved color `-1` gives the original water tint, and explicit RGB white remains white.

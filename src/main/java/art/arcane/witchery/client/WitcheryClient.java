@@ -33,6 +33,7 @@ import art.arcane.witchery.client.model.DarkMarkModel;
 import art.arcane.witchery.client.model.DemonModel;
 import art.arcane.witchery.client.model.EntModel;
 import art.arcane.witchery.client.model.FumeFunnelModel;
+import art.arcane.witchery.client.model.TerrainModels;
 import art.arcane.witchery.client.model.ImpModel;
 import art.arcane.witchery.client.model.HobgoblinModel;
 import art.arcane.witchery.client.model.HobgoblinGodModel;
@@ -156,6 +157,7 @@ import art.arcane.witchery.registry.WitcheryRegistries;
 import art.arcane.witchery.world.WitcheryDimensions;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -174,6 +176,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -212,6 +218,11 @@ public final class WitcheryClient {
     @SubscribeEvent
     public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register("fume_funnel", FumeFunnelModel.LOADER);
+    }
+
+    @SubscribeEvent
+    public static void wrapTerrainModels(ModelEvent.ModifyBakingResult event) {
+        TerrainModels.wrapBlockModels(event);
     }
 
     @SubscribeEvent
@@ -569,7 +580,17 @@ public final class WitcheryClient {
                 WitcheryBlocks.getRequired("pitgrass").get());
         event.register((state, level, pos, tint) -> tint != 0 ? -1 : level != null && pos != null
                         ? BiomeColors.getAverageFoliageColor(level, pos) : net.minecraft.world.level.FoliageColor.getDefaultColor(),
-                WitcheryBlocks.getRequired("spanishmoss").get(), WitcheryBlocks.getRequired("vine").get());
+                WitcheryBlocks.getRequired("spanishmoss").get());
+        event.register((state, level, pos, tint) -> tint == 0 ? witchVineColor(level, pos) : -1,
+                WitcheryBlocks.getRequired("vine").get());
+    }
+
+    private static int witchVineColor(BlockAndTintGetter level, BlockPos pos) {
+        if (level != null && pos != null) {
+            LevelReader biomes = level instanceof LevelReader reader ? reader : Minecraft.getInstance().level;
+            if (biomes != null) return biomes.getBiome(pos).value().getFoliageColor() & 0xFFFFFF;
+        }
+        return FoliageColor.getDefaultColor();
     }
 
     @SubscribeEvent

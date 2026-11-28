@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 
 final class StockadeModels extends BlockStateProvider {
-    private enum Shape { POST, ROW, CROSS }
+    private enum Shape { POST, ROW, ROW_NORTH_SOUTH, CROSS }
 
     private record Models(Map<Shape, BlockModelBuilder> pointed, Map<Shape, BlockModelBuilder> covered) {
         BlockModelBuilder get(Shape shape, boolean hasTop) {
@@ -83,22 +83,20 @@ final class StockadeModels extends BlockStateProvider {
     private static ConfiguredModel[] configure(Models forms, BlockState state) {
         boolean alongZ = StockadeBlock.alongNorthSouth(state);
         boolean alongX = StockadeBlock.alongEastWest(state);
-        Shape shape = alongZ && alongX ? Shape.CROSS : alongZ || alongX ? Shape.ROW : Shape.POST;
-        ModelFile model = forms.get(shape, state.getValue(StockadeBlock.COVERED));
-        return new ConfiguredModel[]{new ConfiguredModel(model, 0, alongZ && !alongX ? 90 : 0, false)};
+        Shape shape = alongZ ? (alongX ? Shape.CROSS : Shape.ROW_NORTH_SOUTH) : (alongX ? Shape.ROW : Shape.POST);
+        return new ConfiguredModel[]{new ConfiguredModel(forms.get(shape, state.getValue(StockadeBlock.COVERED)))};
     }
 
     private BlockModelBuilder template(Shape shape, boolean covered) {
         var model = models().withExistingParent("stockade/template" + suffix(shape, covered), mcLoc("block/block"));
-        if (shape == Shape.POST) {
-            post(model, 4.8F, 4.8F, covered, false);
-        } else {
+        if (shape == Shape.POST) post(model, 4.8F, 4.8F, covered, false);
+        if (shape == Shape.ROW || shape == Shape.CROSS) {
             post(model, 0.8F, 4.8F, covered, shape == Shape.CROSS);
             post(model, 8.8F, 4.8F, covered, false);
-            if (shape == Shape.CROSS) {
-                post(model, 4.8F, 0.8F, covered, true);
-                post(model, 4.8F, 8.8F, covered, false);
-            }
+        }
+        if (shape == Shape.ROW_NORTH_SOUTH || shape == Shape.CROSS) {
+            post(model, 4.8F, 0.8F, covered, shape == Shape.CROSS);
+            post(model, 4.8F, 8.8F, covered, false);
         }
         return model;
     }
@@ -109,15 +107,27 @@ final class StockadeModels extends BlockStateProvider {
 
     private static void post(BlockModelBuilder model, float x, float z, boolean covered, boolean tall) {
         float shoulder = covered ? 16 : tall ? 9.6F : 8;
-        model.element().from(x, 0, z).to(x + 6.4F, shoulder, z + 6.4F)
-                .allFaces((face, builder) -> builder.texture(face.getAxis() == Direction.Axis.Y ? "#end" : "#bark")).end();
+        postSection(model, x, 0, z, x + 6.4F, shoulder, z + 6.4F, false);
         if (covered) return;
         for (int step = 0; step < 4; step++) {
             float inset = (step + 1) * 0.64F;
-            model.element()
-                    .from(x + inset, shoulder + step * 1.344F, z + inset)
-                    .to(x + 6.4F - inset, shoulder + (step + 1) * 1.344F, z + 6.4F - inset)
-                    .textureAll("#end").end();
+            postSection(model, x + inset, shoulder + step * 1.344F, z + inset,
+                    x + 6.4F - inset, shoulder + (step + 1) * 1.344F, z + 6.4F - inset, true);
         }
+    }
+
+    private static void postSection(BlockModelBuilder model, float minX, float minY, float minZ,
+                                    float maxX, float maxY, float maxZ, boolean tip) {
+        model.element().from(minX, minY, minZ).to(maxX, maxY, maxZ)
+                .allFaces((face, builder) -> {
+                    builder.texture(tip || face.getAxis().isVertical() ? "#end" : "#bark");
+                    // RenderBlocks reversed these faces within the post's own texture crop.
+                    switch (face) {
+                        case DOWN -> builder.uvs(minX, maxZ, maxX, minZ);
+                        case NORTH -> builder.uvs(minX, 16 - maxY, maxX, 16 - minY);
+                        case EAST -> builder.uvs(minZ, 16 - maxY, maxZ, 16 - minY);
+                        default -> {}
+                    }
+                }).end();
     }
 }

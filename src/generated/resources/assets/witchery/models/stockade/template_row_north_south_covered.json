@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#end",
+          "uv": [
+            4.8,
+            7.2000003,
+            11.200001,
+            0.8
+          ]
+        },
+        "east": {
+          "texture": "#bark",
+          "uv": [
+            0.8,
+            0.0,
+            7.2000003,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#bark",
+          "uv": [
+            4.8,
+            0.0,
+            11.200001,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#bark"
+        },
+        "up": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#bark"
+        }
+      },
+      "from": [
+        4.8,
+        0,
+        0.8
+      ],
+      "to": [
+        11.200001,
+        16,
+        7.2000003
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#end",
+          "uv": [
+            4.8,
+            15.200001,
+            11.200001,
+            8.8
+          ]
+        },
+        "east": {
+          "texture": "#bark",
+          "uv": [
+            8.8,
+            0.0,
+            15.200001,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#bark",
+          "uv": [
+            4.8,
+            0.0,
+            11.200001,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#bark"
+        },
+        "up": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#bark"
+        }
+      },
+      "from": [
+        4.8,
+        0,
+        8.8
+      ],
+      "to": [
+        11.200001,
+        16,
+        15.200001
+      ]
+    }
+  ]
+}

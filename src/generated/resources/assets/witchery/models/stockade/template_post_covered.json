@@ -4,13 +4,31 @@
     {
       "faces": {
         "down": {
-          "texture": "#end"
+          "texture": "#end",
+          "uv": [
+            4.8,
+            11.200001,
+            11.200001,
+            4.8
+          ]
         },
         "east": {
-          "texture": "#bark"
+          "texture": "#bark",
+          "uv": [
+            4.8,
+            0.0,
+            11.200001,
+            16.0
+          ]
         },
         "north": {
-          "texture": "#bark"
+          "texture": "#bark",
+          "uv": [
+            4.8,
+            0.0,
+            11.200001,
+            16.0
+          ]
         },
         "south": {
           "texture": "#bark"

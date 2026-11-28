@@ -7,22 +7,19 @@
       "model": "witchery:block/icestockade_row"
     },
     "covered=false,east=false,north=false,south=true,west=false": {
-      "model": "witchery:block/icestockade_row",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south"
     },
     "covered=false,east=false,north=false,south=true,west=true": {
       "model": "witchery:block/icestockade_cross"
     },
     "covered=false,east=false,north=true,south=false,west=false": {
-      "model": "witchery:block/icestockade_row",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south"
     },
     "covered=false,east=false,north=true,south=false,west=true": {
       "model": "witchery:block/icestockade_cross"
     },
     "covered=false,east=false,north=true,south=true,west=false": {
-      "model": "witchery:block/icestockade_row",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south"
     },
     "covered=false,east=false,north=true,south=true,west=true": {
       "model": "witchery:block/icestockade_cross"
@@ -58,22 +55,19 @@
       "model": "witchery:block/icestockade_row_covered"
     },
     "covered=true,east=false,north=false,south=true,west=false": {
-      "model": "witchery:block/icestockade_row_covered",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south_covered"
     },
     "covered=true,east=false,north=false,south=true,west=true": {
       "model": "witchery:block/icestockade_cross_covered"
     },
     "covered=true,east=false,north=true,south=false,west=false": {
-      "model": "witchery:block/icestockade_row_covered",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south_covered"
     },
     "covered=true,east=false,north=true,south=false,west=true": {
       "model": "witchery:block/icestockade_cross_covered"
     },
     "covered=true,east=false,north=true,south=true,west=false": {
-      "model": "witchery:block/icestockade_row_covered",
-      "y": 90
+      "model": "witchery:block/icestockade_row_north_south_covered"
     },
     "covered=true,east=false,north=true,south=true,west=true": {
       "model": "witchery:block/icestockade_cross_covered"
