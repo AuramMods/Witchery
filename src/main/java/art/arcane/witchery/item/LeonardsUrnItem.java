@@ -35,6 +35,14 @@ public final class LeonardsUrnItem extends Item {
         stack.getOrCreateTag().putInt(TIER, Mth.clamp(tier, 0, 3));
     }
 
+    public static ItemStack upgrade(ItemStack urn, ItemStack extra) {
+        var upgraded = urn.copy();
+        int tier = tier(urn) + 1;
+        setTier(upgraded, tier);
+        ItemInventory.appendFirstSlot(upgraded, tier, extra);
+        return upgraded;
+    }
+
     public static NonNullList<ItemStack> contents(ItemStack stack) {
         return ItemInventory.load(stack, tier(stack) + 1);
     }

@@ -11,8 +11,6 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
-
 public final class UrnUpgradeRecipe extends CustomRecipe {
     public UrnUpgradeRecipe(ResourceLocation id, CraftingBookCategory category) {
         super(id, category);
@@ -26,14 +24,7 @@ public final class UrnUpgradeRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingContainer grid, RegistryAccess registryAccess) {
         ItemStack[] pair = matchingUrns(grid);
-        if (pair == null) return ItemStack.EMPTY;
-        ItemStack first = pair[0];
-        ItemStack result = first.copy();
-        LeonardsUrnItem.setTier(result, LeonardsUrnItem.tier(first) + 1);
-        var contents = new ArrayList<>(LeonardsUrnItem.contents(first));
-        contents.addAll(LeonardsUrnItem.contents(pair[1]));
-        LeonardsUrnItem.saveContents(result, contents);
-        return result;
+        return pair == null ? ItemStack.EMPTY : LeonardsUrnItem.upgrade(pair[0], pair[1]);
     }
 
     private static ItemStack[] matchingUrns(CraftingContainer grid) {

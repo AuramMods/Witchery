@@ -2,6 +2,12 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Pending bottles in portable inventories (2026-11-28)
+
+- The manifest maps the original [item serializers](PORTING_MANIFEST.md#item-serializer-inventory). Brew Bag and Urn edits keep unresolved bottle records, and the Urn upgrade carries a pending bottle from either input into the resulting inventory. A newly assigned item replaces the pending record in that slot.
+- The headless clean Forge and copied Auram fixtures used ordinary menu pickup and the upgrade recipe. Both profiles recovered all three unavailable bottle entries after adding the original registry and restarting, then saved the recovered items and ingredients. The preceding JAR lost all three entries. [Portable brew save comparison](PORTING.md#pending-bottles-in-portable-inventories-2026-11-28)
+- All 727 required Forge GameTests and local Java 17 reobfuscation passed. The tested JAR has SHA-256 `1c106a6e003e1e7bae2fc8969234062e7e01c4b45e77bb3620cf7ab5cb065063`. The fixture sources and logs are under `build/qa-pending-brew-inventories/`.
+
 ## Resumed entity saves and timers (2026-11-28)
 
 - The source audit maps all 52 original [entity save overrides](PORTING_MANIFEST.md#entity-serializer-inventory). Ordinary entity storage restores the heading of dotted Broom IDs and recovers a saved fixed payload or custom bottle even when the entity ID was already converted to `witchery:thrown_brew`.
