@@ -2,11 +2,16 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Cauldron bowl and liquid surface (2026-11-28)
+
+- The original bowl and four angled feet use the same baked geometry for the placed block and carried item. The animated brew surface uses the exact synchronized tank amount and tint. Saved color `-1` gives the original water tint, and explicit RGB white remains white.
+- The clean Forge and copied Auram clients each matched all 126 original quads in both views and 40 liquid vertices across the nonempty cases. A normal survival bucket click raised the surface from 2,500 to 3,000 mB while the block state stayed at water level three. Both dedicated servers reopened all ten tank states, and the clean Forge client measured the saved surface again. See the [Cauldron comparison](PORTING.md#cauldron-bowl-and-liquid-surface-2026-11-28).
+- Local Java 17 data generation, reobfuscation, and all 728 required Forge GameTests passed. Both profiles ran the package with SHA-256 `45b1f576773fe7c15b11978ce2cfb004e6277784d52f4217f331a1998c69c234`.
+
 ## Garlic Garland and Chalice models (2026-11-28)
 
 - The Garlic Garland uses four independent cord pivots in Forge's composite model and the original flat item sprite. The placed Chalice keeps the original bowl transform and both faces of the filled liquid plane. The [renderer inventory](PORTING_MANIFEST.md#original-client-renderer-registrations) records the remaining custom visual cases.
 - Muted background clients on clean Forge and copied Auram each matched all 742 placed quads and all three item sprites. The six saved blocks rendered again after the copied Auram restart. Local Java 17 data generation, reobfuscation, and all 728 required GameTests passed. See the [model comparison](PORTING.md#garlic-garland-and-chalice-models-2026-11-28).
-- The original Cauldron trace is ready for the next renderer comparison in `build/qa-cauldron-model-followup/native/models.log`. It captured 126 original body quads. `RenderCauldron` places the fluid surface at `0.2 + 0.5 × tankFraction` blocks above the base. The current three surface models use heights of 6, 9, and 12 pixels.
 
 ## Pending player inventories across Dream transitions (2026-11-28)
 

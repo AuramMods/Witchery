@@ -68,6 +68,7 @@ import java.util.List;
 import java.util.Objects;
 
 public final class WitchesCauldronBlockEntity extends BlockEntity {
+    public static final int DEFAULT_LIQUID_COLOR = 3432410;
     private static final int BUCKET = 1000;
     private static final int CAPACITY = 3 * BUCKET;
     private static final int BOIL_TICKS = 100;
@@ -830,7 +831,7 @@ public final class WitchesCauldronBlockEntity extends BlockEntity {
     }
 
     private int visibleBrewColor() {
-        return brewColor == null ? -1 : brewColor & 0xFFFFFF;
+        return brewColor == null || brewColor == -1 ? -1 : brewColor & 0xFFFFFF;
     }
 
     @Override
@@ -849,14 +850,9 @@ public final class WitchesCauldronBlockEntity extends BlockEntity {
 
     @Override
     public void handleUpdateTag(CompoundTag tag) {
-        int oldColor = clientBrewColor;
         clientBrewColor = tag.getInt("Color");
         clientAmount = tag.getInt("Amount");
         sparkCount = tag.getInt("Sparks");
-        if (oldColor != clientBrewColor && level != null && level.isClientSide) {
-            BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
-        }
     }
 
     @Override

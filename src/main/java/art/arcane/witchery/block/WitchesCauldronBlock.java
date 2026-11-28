@@ -35,7 +35,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.fluids.FluidUtil;
 
 public final class WitchesCauldronBlock extends BaseEntityBlock {
-    private static final int WATER_BUBBLE_COLOR = 3432410;
     public static final IntegerProperty WATER = IntegerProperty.create("water", 0, 3);
     public static final BooleanProperty BOILING = BooleanProperty.create("boiling");
     private static final VoxelShape OUTLINE = box(0, 0, 0, 16, 13.6, 16);
@@ -141,7 +140,7 @@ public final class WitchesCauldronBlock extends BaseEntityBlock {
 
         int color = cauldron.clientBrewColor();
         if (color < 0) {
-            color = WATER_BUBBLE_COLOR;
+            color = WitchesCauldronBlockEntity.DEFAULT_LIQUID_COLOR;
         } else if (random.nextInt(5) == 0) {
             level.playLocalSound(pos, WitcherySounds.CAULDRON_BUBBLE.get(), SoundSource.BLOCKS,
                     0.8F + random.nextFloat() * 0.2F, 0.8F + random.nextFloat() * 0.2F, false);

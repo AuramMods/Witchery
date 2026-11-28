@@ -2091,6 +2091,13 @@ The muted Auram client rejoined after the headless dedicated-server restart and 
 - [x] Complete the brew action, modifier, and cast comparisons. The [release checklist](#remaining-release-verification-2026-11-27) links the original and packaged runtime evidence.
 - [x] Match the original ingredient splash and the Gypsum and Quicklime smoke at the basin. Clean Forge and copied Auram captured the exact payloads and eight-block broadcast. A rejected Hell Gate now returns its Tongue of Dog with the failure cue and no ingredient splash. Both dedicated restarts kept the cleared vessel, rejected mixture, and refund.
 
+### Cauldron bowl and liquid surface (2026-11-28)
+
+- The original placed and item renders each draw 126 body quads, including four feet with rotations around two axes. The preceding Forge package matched 34 quads in each view and drew vanilla water at three fixed heights. The rebuilt Forge composite model matched every body quad by position and texture coordinates in both clean Forge and copied Auram.
+- The original draw trace puts the animated brew texture at `0.2 + 0.5 × tankFraction` blocks above the base, with a fixed packed light value of 200 and source-alpha blending. Both packaged clients matched all 40 vertices from the nonempty samples by position, normalized texture coordinates, tint and light. The cases cover an empty tank, fractional and full amounts, a colored brew, the original default sentinel `-1`, and explicit RGB white.
+- The survival fixture supplied ten Cauldron states and a water bucket. In both profiles the ordinary use interaction raised the tank from 2,500 to 3,000 mB and moved the surface while the block state stayed at water level three. Both dedicated servers reopened all ten states. The clean Forge client also matched the original surfaces after restart. The clients ran muted, hidden, and unfocused.
+- Local Java 17 data generation, JAR reobfuscation, and all 728 required Forge GameTests passed. Both profiles used the same package, SHA-256 `45b1f576773fe7c15b11978ce2cfb004e6277784d52f4217f331a1998c69c234`. The original and packaged captures are under `build/qa-cauldron-model-followup/`.
+
 ## Death and Armor Cauldron Brews (2026-11-21)
 
 - [x] Brew Keeping Inventory from Focused Will and Keeping Effects from Redstone Soup. Both use eight capacity, 10,000 base altar power and six minutes of base duration. Reincarnation uses Hint of Rebirth for six capacity, 2,500 base power and three minutes. Ill-Fitting uses Wild Bramble for six capacity, 8,000 base power and six seconds.
@@ -3943,6 +3950,7 @@ See the current [release checklist](#remaining-release-verification-2026-11-27) 
 - [x] Restore the 48 missing static item descriptions from the original release. The muted packaged client validated all 48 in English, German, Spanish, Russian, Simplified Chinese, and Italian, using English fallback where the release supplied no localized text. It verified the Cowl's original color, its default before login, Forge's additional-tooltip hide flag, and the dedicated setting that hides its gaze hint after a restart.
 - [x] Restore Hobgoblin mining, worship, crouch, riding, and attack poses. Mog carries her bow in one hand and her skirt and chest stay independent of the torso. Gulg's strike uses the original attack counter and head yaw. The muted packaged client matched 1,386 pose values and all 864 vertex and texture coordinate samples across the three models.
 - [ ] Complete the source and runtime comparison for the remaining models, less common block states, and entity and armor poses.
+  - [x] Compare [the Cauldron bowl and liquid surface](#cauldron-bowl-and-liquid-surface-2026-11-28), including both model views, exact fill, tint, a live bucket pour, and restart.
   - [x] Compare [the Garlic Garland and Chalice](#garlic-garland-and-chalice-models-2026-11-28) across all four garland facings, its item model, and both placed Chalice states.
   - [ ] Close the remaining [special renderer comparisons](PORTING_MANIFEST.md#original-client-renderer-registrations) for block entities, terrain, projectiles, vanilla-derived entities, held items, and worn equipment.
   - [x] Restore [Spirit and Torment portal animation sampling](#spirit-and-torment-portal-animation-and-contact-2026-11-28) on both axes.

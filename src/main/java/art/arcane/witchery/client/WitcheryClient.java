@@ -96,6 +96,7 @@ import art.arcane.witchery.client.renderer.GrotesqueLayer;
 import art.arcane.witchery.client.renderer.BarkBeltLayer;
 import art.arcane.witchery.client.renderer.FollowerRenderer;
 import art.arcane.witchery.client.renderer.BloodCrucibleRenderer;
+import art.arcane.witchery.client.renderer.CauldronRenderer;
 import art.arcane.witchery.client.renderer.BrewGasRenderer;
 import art.arcane.witchery.client.renderer.SilverVatRenderer;
 import art.arcane.witchery.client.renderer.VampireRenderer;
@@ -143,7 +144,6 @@ import art.arcane.witchery.item.TaglockItem;
 import art.arcane.witchery.item.GlassGobletItem;
 import art.arcane.witchery.item.BroomItem;
 import art.arcane.witchery.item.BrewBottleItem;
-import art.arcane.witchery.block.entity.WitchesCauldronBlockEntity;
 import art.arcane.witchery.item.CaneSwordItem;
 import art.arcane.witchery.item.WitcheryIngredient;
 import art.arcane.witchery.item.GuideBookItem;
@@ -408,6 +408,7 @@ public final class WitcheryClient {
         event.registerEntityRenderer(WitcheryEntities.LEGACY_CUSTOM_BREW.get(), BrewProjectileRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.GRENADE.get(), GrenadeRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.KETTLE.get(), KettleRenderer::new);
+        event.registerBlockEntityRenderer(WitcheryBlockEntities.CAULDRON.get(), CauldronRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.DISTILLERY.get(), DistilleryRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.LEGACY_BURNING_DISTILLERY.get(), DistilleryRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.BREW_GAS.get(), BrewGasRenderer::new);
@@ -554,13 +555,6 @@ public final class WitcheryClient {
                 WitcheryBlocks.getRequired("spiritportal").get());
         event.register((state, level, pos, tint) -> tint == 0 ? 0xFF0022 : -1,
                 WitcheryBlocks.getRequired("tormentportal").get());
-        event.register((state, level, pos, tint) -> {
-            if (level == null || pos == null) return 0x3F76E4;
-            if (level.getBlockEntity(pos) instanceof WitchesCauldronBlockEntity cauldron && cauldron.clientBrewColor() >= 0) {
-                return cauldron.clientBrewColor();
-            }
-            return BiomeColors.getAverageWaterColor(level, pos);
-        }, WitcheryBlocks.getRequired("cauldron").get());
         event.register((state, level, pos, tint) -> {
             if (tint != 0) {
                 return -1;
