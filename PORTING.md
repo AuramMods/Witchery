@@ -11,9 +11,9 @@
 
 - [x] Verify the full feature inventory is available through the normal 1.20.1 gameplay paths. The manifest maps the original registries and handlers to the current implementations and verification milestones.
 - [x] Run local Java 17 data generation, `jar reobfJar`, and `runGameTestServer`. Keep a copy and SHA-256 of the candidate for runtime testing.
-- [ ] Replay early, midgame, and endgame survival milestones with the exact candidate on clean Forge and copied Auram. Record supplies used in the fixtures and exercise features through their ordinary actions. Cover the Oven, altar and powered machines, brews and rites, Dream and its workshop, Torment, Mirror, the transformation tracks, and the bosses.
+- [x] Replay early, midgame, and endgame survival milestones with the exact candidate on clean Forge and copied Auram. The runs below record the supplies and ordinary player actions across the Oven, powered workstations, rites, realms, transformations, and bosses.
 - [x] Rejoin compatible Forge 1.20.1 worlds after a dedicated restart with active work in progress. Verify player and world state over normal saves and multiplayer transitions, including death, reconnect, and dimension travel with two clients.
-- [ ] Recheck the supported Auram integrations and configs on the candidate, then publish the tested JAR and record its final commit and verification results.
+- [x] Recheck the supported Auram integrations and configs on the candidate and publish the tested JAR. The [v1.0.0 release](https://github.com/AuramMods/Witchery/releases/tag/v1.0.0) points to the verification commit and provides the JAR with the SHA-256 recorded below.
 
 Use the 0.24.1 source to identify features and progression dependencies. Forge adaptations and differences in tuning, animation, rendering details, and equivalent behavior are acceptable when the features work. The existing 1.7.10 conversion results document the cases already tested. Expanding or completing original-world imports is outside the release scope.
 
@@ -40,6 +40,8 @@ The candidate JAR passed ZIP integrity checks. The packaged asset audit resolved
 The clean Forge candidate also summoned Leonard at 600 health through a heated, player-filled Cauldron and six dropped offerings. The player activated the hidden Death rite through the Heart Glyph. It consumed the prepared spectral group and summoned Death at 1,000 health. Both bosses retained that health after a dedicated restart. The fixture supplied the vessels, reagents, ritual rings, altar charge, and fifteen spectral mobs. It also shortened combat for the reward check. Ordinary sword strikes yielded Leonard’s Urn, Demon Heart and enchanted book, and Death’s skull, five bones and enchanted book. The survival client opened the earned Urn through item use. A flushed save retained the rewards. See `build/qa-forge-release/late-bosses/clean/{check-summon-final,check-rewards}.log`.
 
 The [manifest](PORTING_MANIFEST.md) and [runtime milestones](#phase-3---runtime-systems) cover the original feature inventory. The checks include 121 block IDs, 217 item IDs, 55 entity IDs, the crop and tree variants, generated structures and village trades, workstations and books, 96 Circle Magic recipes, Cauldron actions, the four infusions, 17 predictions, 25 creature powers, all 12 Poppet choices, Taglocks, familiars and covens. The [survival milestones](#remaining-release-verification-2026-11-27) cover the workshop and both rank-ten tracks, and the candidate covered early, middle and late progression in the checks above. The [asset milestones](#phase-2---data-and-assets) record functional client checks for menus, models, effects, sounds, particles and animations.
+
+The same candidate cooked modern Fir in a third Oven in copied Auram. The background survival client mounted a supplied Mirror, entered its generated chamber and walked back through the linked exit. The server confirmed a Reflection in the chamber. The fixture supplied the platform, Oven inputs and protective effect, and positioned the player at the two frames. The flushed save contained the Fir outputs, both reciprocal Mirror records, and the earlier fume in the Overworld inventory. `allowModIntegration` and `allowModJEI` were enabled, and the saved world retained the `witchery:mod_integration` data pack. The [optional mod configuration milestone](#optional-mod-configuration-2026-11-23) records the switch and restart checks, and the manifest links the individual integration results. See `build/qa-forge-release/auram-endgame/{check-candidate,saved-state-candidate}.log`.
 
 ## Remaining Release Verification (2026-11-27)
 
@@ -4209,8 +4211,8 @@ The comparison rows retain historical parity work and its evidence. The [Forge 1
 - [x] Verify normal saves and compatibility between Forge 1.20.1 port builds. The release candidate reopened earlier machine, player, and realm state.
 - [x] Verify functional survival progression, from naturally gathered Oven materials through the workshop, realms, boss rewards, and both rank-ten trials.
 - [x] Verify multiplayer state sync on reconnect, death and dimension travel. The packaged checks cover Taglock viewing, player appearance and size, and the original packet intents with a gameplay sender.
-- [ ] Test matrix + release checklist.
+- [x] Complete the packaged test matrix and [release checklist](#forge-1201-release-gates).
 
 ## Immediate Next Actions
 
-The active work is listed under [Forge 1.20.1 Release Gates](#forge-1201-release-gates).
+The [Forge 1.20.1 release gates](#forge-1201-release-gates) record the completed verification for v1.0.0.

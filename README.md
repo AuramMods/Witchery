@@ -31,7 +31,7 @@ Legacy source used for porting lives in:
 
 ## Current Porting Status
 
-The Forge 1.20.1 port builds and runs on clean Forge and the copied Auram profile. The same Auram survival save reached Death, Dream, Torment, and Mirror and completed the vampire and werewolf trials through rank ten. The [porting plan](PORTING.md#forge-1201-release-gates) tracks the remaining gameplay and release checks. Importing original 1.7.10 worlds is outside the release scope.
+Witchery 1.0.0 runs on Minecraft 1.20.1 with Forge 47.4.10 and Java 17. Use the same JAR on the client and dedicated server. The release passed 728 Forge GameTests and packaged survival checks on clean Forge and copied Auram. The Auram progression save reached Death, Dream, Torment, and Mirror and completed the vampire and werewolf trials through rank ten. Original 1.7.10 world import is outside the supported release scope. [Download the JAR](https://github.com/AuramMods/Witchery/releases/tag/v1.0.0) · [Verification results](PORTING.md#forge-1201-release-gates)
 
 Inventory baseline from manifest:
 - Blocks: `121`
