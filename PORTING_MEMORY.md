@@ -2,12 +2,19 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Statue of Worship rendering (2026-11-28)
+
+- The placed and carried skin and stone layers share the original small biped pose and original tints. The item keeps its owner name while the renderer uses wide Steve. In-world bindings select the owner's skin, and the stone layer follows the wide or slim arms. [Statue of Worship comparison](PORTING.md#statue-of-worship-rendering-2026-11-28)
+- Clean Forge matched all 1,764 quad positions and verified both texture layers. The muted background client placed the supplied bound statue in survival and saw the same owner skin after a dedicated restart. The server reported the owner's name and UUID on placement. The reobfuscated package with SHA-256 `f059b520d517b6399caa79f496e491a45d86b19ec3ec95686bce17eacddae65d` and the validation logs are under `build/qa-worship-and-placed-items/`.
+- Copied Auram matched all 2,772 quad positions and texture mappings across the same views and the six additional Tinkers' Construct item contexts. The survival placement displayed the bound player's skin and saved the name and UUID. Both background clients ran with master volume zero and OpenAL's No Output device.
+- Local Java 17 data generation, JAR reobfuscation, and all 728 required Forge GameTests passed.
+- The mounted skull comparison under `build/qa-mounted-skull-rendering/` checked 1,200 quads across 80 original and packaged states. All 960 floor quads and both variants of each texture matched. The 240 wall quads are displaced by 0.01 blocks. Forge's vanilla renderer offsets the skulls 0.25 blocks from the center and both legacy renderers use a 0.24-block offset.
+
 ## Statue and Leech Chest rendering (2026-11-28)
 
 - The original Goddess and Leech Chest boxes use their unmirrored texture mappings. The Goddess, Wolf Altar, and both ward statues use the original carried transform inside the Forge display pose. The Leech Chest item draws the original closed mesh and lists stored names in the tooltip. The placed chest displays the synchronized sacs. [Model and animation comparison](PORTING.md#statue-and-leech-chest-rendering-2026-11-28)
 - Clean Forge and copied Auram matched all 7,512 quads, including 64 lid, facing and sample combinations. A survival use opened the normal menu and showed the player's new sample at full opening and after closing. Both dedicated servers recovered the sample after restart, and the clean Forge client rendered it again. The Leech Chest's explicit renderer declaration survives Auram's vanilla Chest model replacement. Local data generation, reobfuscation, and all 728 Forge GameTests passed. The tested package has SHA-256 `18482ca2c5fdb1bde0578a94c602f204c5b932b3cefe87a54aa57a5a317aa448`.
 - The same clean Forge package matched all 3,696 Coffin and hunting trap quads and all 16 trap opacity cases. The original matching textures and shadowed Bear Trap cases are recorded in the [Coffin and hunting trap comparison](PORTING.md#coffin-and-hunting-trap-rendering-2026-11-28).
-- The next Statue of Worship comparison is under `build/qa-worship-and-placed-items/`. The original has a three-quarter-scale head and half-scale body and hat, with both arms holding the original pose. Both skin and stone use that mesh. The current north-facing skin matched none of the 42 original quad positions, and the current item drew its baked placeholder. The native trace records both layers, transforms, and tints.
 
 ## Stockade, Witch Vine and Pit Grass rendering (2026-11-28)
 

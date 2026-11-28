@@ -288,6 +288,7 @@ public final class WitcheryClient {
         event.registerLayerDefinition(GoblinEquipmentModel.OUTER, GoblinEquipmentModel::outerLayer);
         event.registerLayerDefinition(GoblinEquipmentModel.INNER, GoblinEquipmentModel::innerLayer);
         event.registerLayerDefinition(StatueOfWorshipRenderer.STONE_LAYER, StatueOfWorshipRenderer::layer);
+        event.registerLayerDefinition(StatueOfWorshipRenderer.SLIM_STONE_LAYER, StatueOfWorshipRenderer::slimLayer);
         event.registerLayerDefinition(DarkMarkModel.LAYER, DarkMarkModel::layer);
         event.registerLayerDefinition(LordOfTormentModel.LAYER, LordOfTormentModel::layer);
         event.registerLayerDefinition(GrotesqueLayer.LAYER, GrotesqueLayer::layer);

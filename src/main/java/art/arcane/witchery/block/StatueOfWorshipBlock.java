@@ -1,7 +1,13 @@
 package art.arcane.witchery.block;
 
 import art.arcane.witchery.block.entity.StatueOfWorshipBlockEntity;
+import art.arcane.witchery.client.renderer.StatueOfWorshipRenderer;
 import art.arcane.witchery.registry.WitcheryBlockEntities;
+import art.arcane.witchery.registry.WitcheryBlocks;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -14,6 +20,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -37,9 +44,11 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class StatueOfWorshipBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -142,6 +151,34 @@ public final class StatueOfWorshipBlock extends BaseEntityBlock {
             String owner = StatueOfWorshipBlockEntity.itemOwner(stack);
             return owner.isEmpty() ? super.getName(stack)
                     : Component.translatable("item.witchery.worship_statue_bound", super.getName(stack), owner);
+        }
+
+        @Override
+        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+            consumer.accept(new IClientItemExtensions() {
+                @Override
+                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    return DisplayRenderer.INSTANCE;
+                }
+            });
+        }
+
+        private static final class DisplayRenderer extends BlockEntityWithoutLevelRenderer {
+            private static final DisplayRenderer INSTANCE = new DisplayRenderer(Minecraft.getInstance());
+            private final StatueOfWorshipBlockEntity display;
+
+            private DisplayRenderer(Minecraft minecraft) {
+                super(minecraft.getBlockEntityRenderDispatcher(), minecraft.getEntityModels());
+                display = new StatueOfWorshipBlockEntity(BlockPos.ZERO,
+                        WitcheryBlocks.getRequired("statueofworship").get().defaultBlockState());
+            }
+
+            @Override
+            public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers,
+                                     int light, int overlay) {
+                var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(display);
+                if (renderer instanceof StatueOfWorshipRenderer statue) statue.renderItem(pose, buffers, light, overlay);
+            }
         }
     }
 }
