@@ -55,6 +55,8 @@ public final class DreamTravel {
     private static final String FORCE_AWAKEN = "WITCForceAwaken";
     private static final String OVERWORLD_INVENTORY = "OverworldInventory";
     private static final String SPIRIT_INVENTORY = "SpiritInventory";
+    private static final String PENDING_OVERWORLD_INVENTORY = "PendingOverworldInventory";
+    private static final String PENDING_SPIRIT_INVENTORY = "PendingSpiritInventory";
     private static final String OVERWORLD_HEALTH = "OverworldHealth";
     private static final String SPIRIT_HEALTH = "SpiritHealth";
     private static final String OVERWORLD_HUNGER = "OverworldHunger";
@@ -340,9 +342,8 @@ public final class DreamTravel {
         persistent.put(SPIRIT_WORLD, session);
         persistent.putBoolean(SPIRIT_WALKING, true);
 
-        restoreInventory(player, session.getList(SPIRIT_INVENTORY, Tag.TAG_COMPOUND), carried);
+        restoreParkedInventory(player, session, SPIRIT_INVENTORY, PENDING_SPIRIT_INVENTORY, carried);
         player.getCooldowns().addCooldown(WitcheryIngredient.ICY_NEEDLE.item(), TRANSITION_USE_COOLDOWN);
-        session.remove(SPIRIT_INVENTORY);
         if (session.contains(SPIRIT_HEALTH, Tag.TAG_ANY_NUMERIC)) {
             player.setHealth(Math.max(10, session.getFloat(SPIRIT_HEALTH)));
             session.remove(SPIRIT_HEALTH);
@@ -433,9 +434,8 @@ public final class DreamTravel {
         if (ghost) {
             dropGhostInventory(origin, originPos, activeItems);
         }
-        restoreInventory(player, session.getList(OVERWORLD_INVENTORY, Tag.TAG_COMPOUND), carried);
+        restoreParkedInventory(player, session, OVERWORLD_INVENTORY, PENDING_OVERWORLD_INVENTORY, carried);
         player.getCooldowns().addCooldown(WitcheryIngredient.BREW_OF_SLEEPING.item(), TRANSITION_USE_COOLDOWN);
-        session.remove(OVERWORLD_INVENTORY);
         session.put(SPIRIT_INVENTORY, spiritItems);
         session.put(SPIRIT_HUNGER, hunger);
         session.putFloat(SPIRIT_HEALTH, health);
@@ -473,7 +473,9 @@ public final class DreamTravel {
         session.put(SPIRIT_INVENTORY, dreamItems);
         session.putFloat(SPIRIT_HEALTH, Math.max(1, player.getHealth()));
         persistent.putBoolean(MANIFESTED, true);
-        restoreInventory(player, new ListTag(), carried);
+        player.getInventory().clearContent();
+        restoreCarriedItems(player, carried);
+        player.inventoryMenu.broadcastChanges();
         player.getCooldowns().addCooldown(WitcheryIngredient.ICY_NEEDLE.item(), TRANSITION_USE_COOLDOWN);
         syncStyle(player, nightmareLevel(session), true);
     }
@@ -496,8 +498,7 @@ public final class DreamTravel {
             return;
         }
         dropGhostInventory(origin, originPos, items);
-        restoreInventory(player, session.getList(SPIRIT_INVENTORY, Tag.TAG_COMPOUND), carried);
-        session.remove(SPIRIT_INVENTORY);
+        restoreParkedInventory(player, session, SPIRIT_INVENTORY, PENDING_SPIRIT_INVENTORY, carried);
         session.remove(SPIRIT_HEALTH);
         persistent.remove(MANIFESTED);
         player.getPersistentData().putLong(MANIFEST_REENTRY, dream.getGameTime() + TRANSITION_USE_COOLDOWN);
@@ -647,24 +648,74 @@ public final class DreamTravel {
         return carried;
     }
 
-    private static void restoreInventory(ServerPlayer player, ListTag inventory, List<ItemStack> carried) {
+    private static void restoreParkedInventory(ServerPlayer player, CompoundTag session, String parkedKey,
+                                               String pendingKey, List<ItemStack> carried) {
         ListTag converted = new ListTag();
-        for (Tag entry : inventory) {
+        var pending = session.getList(pendingKey, Tag.TAG_COMPOUND);
+        for (Tag entry : session.getList(parkedKey, Tag.TAG_COMPOUND)) {
             CompoundTag original = (CompoundTag) entry;
             ItemStack stack = WitcheryIngredient.loadInventoryStack(original);
             if (!stack.isEmpty()) {
                 CompoundTag slot = stack.save(new CompoundTag());
                 slot.putByte("Slot", original.getByte("Slot"));
                 converted.add(slot);
+            } else if (WitcheryIngredient.hasStoredItem(original)) {
+                pending.add(original);
             }
         }
         player.getInventory().load(converted);
+        session.remove(parkedKey);
+        if (!pending.isEmpty()) session.put(pendingKey, pending);
+        recoverPendingInventory(player, session, pendingKey);
+        restoreCarriedItems(player, carried);
+        player.inventoryMenu.broadcastChanges();
+    }
+
+    public static void recoverPendingInventory(ServerPlayer player) {
+        if (!player.isAlive() || isGhost(player)) return;
+        var persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        boolean dreaming = player.level().dimension().equals(WitcheryDimensions.DREAM);
+        if (dreaming != persisted.getBoolean(SPIRIT_WALKING)) return;
+        recoverPendingInventory(player, persisted.getCompound(SPIRIT_WORLD),
+                dreaming ? PENDING_SPIRIT_INVENTORY : PENDING_OVERWORLD_INVENTORY);
+    }
+
+    private static void recoverPendingInventory(ServerPlayer player, CompoundTag session, String key) {
+        if (!session.contains(key, Tag.TAG_LIST)) return;
+        var pending = session.getList(key, Tag.TAG_COMPOUND);
+        var inventory = player.getInventory();
+        boolean changed = false;
+        var entries = pending.iterator();
+        while (entries.hasNext()) {
+            var record = (CompoundTag) entries.next();
+            var stack = WitcheryIngredient.loadInventoryStack(record);
+            if (stack.isEmpty()) continue;
+            int savedSlot = record.getByte("Slot") & 255;
+            // Inventory NBT separates the hotbar, armor and offhand into different slot ranges.
+            int slot = switch (savedSlot) {
+                case 100, 101, 102, 103 -> inventory.items.size() + savedSlot - 100;
+                case 150 -> inventory.items.size() + inventory.armor.size();
+                default -> savedSlot < inventory.items.size() ? savedSlot : -1;
+            };
+            if (slot < 0 || !inventory.getItem(slot).isEmpty()) slot = inventory.getFreeSlot();
+            if (slot < 0) continue;
+            inventory.setItem(slot, stack);
+            entries.remove();
+            changed = true;
+        }
+        if (pending.isEmpty()) session.remove(key);
+        if (changed) {
+            inventory.setChanged();
+            player.inventoryMenu.broadcastChanges();
+        }
+    }
+
+    private static void restoreCarriedItems(ServerPlayer player, List<ItemStack> carried) {
         for (ItemStack stack : carried) {
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }
         }
-        player.inventoryMenu.broadcastChanges();
     }
 
     private static int nightmareLevel(CompoundTag session) {

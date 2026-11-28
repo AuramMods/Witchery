@@ -3,6 +3,7 @@ package art.arcane.witchery.world.migration;
 import art.arcane.witchery.Witchery;
 import art.arcane.witchery.capability.WitcheryPlayerDataProvider;
 import art.arcane.witchery.entity.SleepingBody;
+import art.arcane.witchery.event.WitcheryEventHooks;
 import art.arcane.witchery.item.WitcheryIngredient;
 import art.arcane.witchery.registry.WitcheryEntities;
 import art.arcane.witchery.world.DreamTravel;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.apache.commons.io.FileUtils;
@@ -66,6 +68,78 @@ public final class LegacyDreamSaveImportTests {
     @GameTest(template = "qa_coven_arena", batch = "witchery_earlier_dream_inventory")
     public static void earlierPortSaveRecoversBothParkedInventories(GameTestHelper helper) throws Exception {
         verifyParkedInventories(helper, true);
+    }
+
+    @GameTest(template = "qa_coven_arena", batch = "witchery_dream_pending_inventories")
+    public static void unresolvedDreamInventoriesSurviveTransitionsAndRecoverInTheirRealms(GameTestHelper helper) throws Exception {
+        var overworld = helper.getLevel();
+        var dream = overworld.getServer().getLevel(WitcheryDimensions.DREAM);
+        var anchor = helper.absolutePos(new BlockPos(3, 2, 3));
+        overworld.setBlockAndUpdate(anchor.below(), Blocks.STONE.defaultBlockState());
+        overworld.setBlockAndUpdate(anchor, Blocks.AIR.defaultBlockState());
+        overworld.setBlockAndUpdate(anchor.above(), Blocks.AIR.defaultBlockState());
+        var player = new FakePlayer(overworld, new GameProfile(UUID.randomUUID(), "PendingDreamer"));
+        var root = Files.createTempDirectory("witchery-dream-unresolved-inventories");
+        try (var access = LevelStorageSource.createDefault(root).createAccess("world")) {
+            var record = TagParser.parseTag("""
+                    {Dimension:"minecraft:overworld",Health:11f,Pos:[%s,%s,%s],
+                     Inventory:[{Slot:0b,id:"witchery:icy_needle",Count:2b}],ForgeData:{PlayerPersisted:{
+                     WITCSpiritWalking:1b,WITCManifested:1b,WITCManifestDuration:60,
+                     WITCSpiritWorld:{OverworldBodyX:%d,OverworldBodyY:%d,OverworldBodyZ:%d,OverworldHealth:14f,
+                       OverworldInventory:[{Slot:0b,id:"minecraft:stone",Count:2b},
+                         {Slot:7b,id:31001s,Damage:22s,Count:3b,tag:{Marker:"body"}}],
+                       SpiritInventory:[{Slot:4b,id:"minecraft:blue_wool",Count:4b},
+                         {Slot:-106b,id:31001s,Damage:7s,Count:1b,tag:{Marker:"spirit"}}]}}}}
+                    """.formatted(anchor.getX() + 0.5, anchor.getY() + 0.05, anchor.getZ() + 0.5,
+                                  anchor.getX(), anchor.getY(), anchor.getZ()));
+            record.putInt("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+            var storage = access.createPlayerStorage();
+            NbtIo.writeCompressed(record, access.getLevelPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getUUID() + ".dat").toFile());
+            storage.load(player);
+            useNeedle(helper, player);
+            helper.assertTrue(player.serverLevel() == dream && player.getInventory().getItem(4).is(Items.BLUE_WOOL),
+                    "A saved spirit can resume while another slot is unavailable");
+            useNeedle(helper, player);
+            helper.assertTrue(player.serverLevel() == overworld && player.getInventory().getItem(0).is(Items.STONE),
+                    "The player can wake with the available Overworld items");
+
+            var session = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound("WITCSpiritWorld");
+            var bodyItems = session.getList("PendingOverworldInventory", Tag.TAG_COMPOUND);
+            var spiritItems = session.getList("PendingSpiritInventory", Tag.TAG_COMPOUND);
+            helper.assertTrue(bodyItems.size() == 1 && bodyItems.getCompound(0).getInt("id") == 31001
+                            && spiritItems.size() == 1 && spiritItems.getCompound(0).getByte("Slot") == (byte) 150,
+                    "Returning and waking preserve the unavailable records of both realms, including the offhand slot");
+            player.getInventory().setItem(7, new ItemStack(Items.PAPER));
+            storage.save(player);
+            var registry = TagParser.parseTag("{ItemData:[{K:\"%switchery:ingredient\",V:31001}]}".formatted("\u0002"));
+            NbtIo.writeCompressed(registry, access.getLevelPath(LevelResource.ROOT).resolve("witchery-legacy-ids.dat").toFile());
+            storage = access.createPlayerStorage();
+            storage.load(player);
+            WitcheryEventHooks.onPlayerLoggedIn(new PlayerEvent.PlayerLoggedInEvent(player));
+            helper.assertTrue(player.getInventory().getItem(7).is(Items.PAPER)
+                            && player.getInventory().countItem(WitcheryIngredient.MANDRAKE_ROOT.item()) == 3
+                            && player.getOffhandItem().isEmpty(),
+                    "Login restores the mapped body items without replacing existing stacks or taking the Dream's property");
+            storage.save(player);
+            storage.load(player);
+            WitcheryEventHooks.onPlayerLoggedIn(new PlayerEvent.PlayerLoggedInEvent(player));
+            helper.assertTrue(player.getInventory().countItem(WitcheryIngredient.MANDRAKE_ROOT.item()) == 3,
+                    "Ordinary save and rejoin never duplicate the recovered items");
+
+            DreamTravel.requestNightmare(player);
+            helper.assertTrue(DreamTravel.processRequests(player) && player.serverLevel() == dream
+                            && player.getInventory().getItem(4).is(Items.BLUE_WOOL)
+                            && player.getOffhandItem().is(WitcheryIngredient.BONE_NEEDLE.item())
+                            && player.getOffhandItem().getTag().getString("Marker").equals("spirit")
+                            && player.getInventory().countItem(WitcheryIngredient.MANDRAKE_ROOT.item()) == 0,
+                    "The next Dream restores its mapped offhand item without bringing the body inventory along");
+            DreamTravel.requestWake(player);
+            DreamTravel.processRequests(player);
+            helper.succeed();
+        } finally {
+            player.discard();
+            FileUtils.deleteDirectory(root.toFile());
+        }
     }
 
     private static void verifyParkedInventories(GameTestHelper helper, boolean earlierPort) throws Exception {

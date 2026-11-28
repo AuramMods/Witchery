@@ -194,6 +194,7 @@ public final class WitcheryEventHooks {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             if (serverPlayer.level().dimension().equals(Level.NETHER)) Predictions.onNetherVisit(serverPlayer);
             DeathBrewEffects.restorePendingInventory(serverPlayer);
+            DreamTravel.recoverPendingInventory(serverPlayer);
             DeathBrewEffects.restoreEffects(serverPlayer);
             GrotesqueEffect.restoreBrew(serverPlayer);
             BrewOfTheDepths.restorePortEffect(serverPlayer);
@@ -321,7 +322,10 @@ public final class WitcheryEventHooks {
         Predictions.tick(serverPlayer);
         CovenWitch.tickVisits(serverPlayer);
 
-        if (serverPlayer.level().getGameTime() % 20 == 0) BrewOfTheDepths.tickSecond(serverPlayer);
+        if (serverPlayer.level().getGameTime() % 20 == 0) {
+            DreamTravel.recoverPendingInventory(serverPlayer);
+            BrewOfTheDepths.tickSecond(serverPlayer);
+        }
         WitchFootwear.tick(serverPlayer);
     }
 

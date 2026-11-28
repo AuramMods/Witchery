@@ -14,6 +14,7 @@ import art.arcane.witchery.brewing.LousePotion;
 import art.arcane.witchery.registry.WitcheryItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -212,6 +213,13 @@ public enum WitcheryIngredient {
     public static boolean hasLegacyIngredientDamage(CompoundTag stack) {
         return LEGACY_ID.equals(stack.getString("id"))
                 && stack.getCompound("tag").contains(LEGACY_DAMAGE_TAG, Tag.TAG_ANY_NUMERIC);
+    }
+
+    public static boolean hasStoredItem(CompoundTag entry) {
+        if (entry.getByte("Count") <= 0) return false;
+        if (entry.contains("id", Tag.TAG_ANY_NUMERIC)) return entry.getInt("id") != 0;
+        var id = ResourceLocation.tryParse(entry.getString("id"));
+        return id != null && !id.getPath().isEmpty() && !id.toString().equals("minecraft:air");
     }
 
     /** Loads an inventory stack after upgrading the legacy Witchery subtype, when present. */

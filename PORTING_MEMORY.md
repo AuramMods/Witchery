@@ -2,6 +2,12 @@
 Always read this file first, then check `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING.md`, then `/Users/cyberpwn/development/workspace/AuramMods/Witchery/PORTING_MANIFEST.md` before making porting changes.
 Use Java 17 and the local Gradle cache. When resources change, run `runData` before a separate `jar reobfJar` invocation, then run the headless `runGameTestServer` task. Use isolated, muted background profiles for packaged client checks.
 
+## Pending player inventories across Dream transitions (2026-11-28)
+
+- Waking and returning from Manifestation preserve unavailable items in their own realm. Once the captured registry maps a record, its original slot takes priority when available. Recovery uses an empty main slot if the original slot is occupied. A full inventory keeps the record pending.
+- Clean Forge and copied Auram both kept one unavailable entry per realm through Icy Needle use. The packaged restart recovered three Mandrake Roots on rejoin and a Bone Needle to the Dream offhand on the next entry. Both final player files confirmed the recovered counts and realm separation. The [player serializer audit](PORTING_MANIFEST.md#original-persistent-player-state) connects the other original player tags to their readers and fixtures.
+- Local Java 17 reobfuscation and all 728 required Forge GameTests passed. The tested package has SHA-256 `ea0068f3a91ea0eb4b19029544b5bfb4ad75d679aa77fa61f3545c98e3de512b`. See the [Dream save comparison](PORTING.md#pending-player-inventories-across-dream-transitions-2026-11-28) and `build/qa-pending-dream-inventories/`.
+
 ## Pending bottles in portable inventories (2026-11-28)
 
 - The manifest maps the original [item serializers](PORTING_MANIFEST.md#item-serializer-inventory). Brew Bag and Urn edits keep unresolved bottle records, and the Urn upgrade carries a pending bottle from either input into the resulting inventory. A newly assigned item replaces the pending record in that slot.

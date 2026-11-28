@@ -4,7 +4,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -30,7 +29,7 @@ final class ItemInventory {
         for (Tag tag : inventory.getList("Items", Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) tag;
             int slot = slot(entry);
-            if (slot < contents.size() && contents.get(slot).isEmpty() && hasItemRecord(entry)
+            if (slot < contents.size() && contents.get(slot).isEmpty() && WitcheryIngredient.hasStoredItem(entry)
                     && WitcheryIngredient.loadInventoryStack(entry.copy()).isEmpty()) {
                 // An unavailable item may become usable once the original registry is recovered.
                 pending[slot] = entry;
@@ -58,7 +57,7 @@ final class ItemInventory {
         if (from != null) {
             for (Tag tag : from.getList("Items", Tag.TAG_COMPOUND)) {
                 var entry = (CompoundTag) tag;
-                if (slot(entry) == 0 && hasItemRecord(entry)) {
+                if (slot(entry) == 0 && WitcheryIngredient.hasStoredItem(entry)) {
                     var added = entry.copy();
                     added.putByte("Slot", (byte) targetSlot);
                     items.add(added);
@@ -70,12 +69,5 @@ final class ItemInventory {
 
     private static int slot(CompoundTag entry) {
         return entry.getByte("Slot") & 255;
-    }
-
-    private static boolean hasItemRecord(CompoundTag entry) {
-        if (entry.getByte("Count") <= 0) return false;
-        if (entry.contains("id", Tag.TAG_ANY_NUMERIC)) return entry.getInt("id") != 0;
-        var id = ResourceLocation.tryParse(entry.getString("id"));
-        return id != null && !id.getPath().isEmpty() && !id.toString().equals("minecraft:air");
     }
 }
