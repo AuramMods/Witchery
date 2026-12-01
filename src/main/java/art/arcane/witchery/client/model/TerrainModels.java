@@ -1,12 +1,12 @@
 package art.arcane.witchery.client.model;
 
-import art.arcane.witchery.Witchery;
+import art.arcane.witchery.registry.WitcheryBlocks;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -30,15 +30,17 @@ public final class TerrainModels {
     public static void wrapBlockModels(ModelEvent.ModifyBakingResult event) {
         Map<BakedModel, Stockade> stockades = new IdentityHashMap<>();
         Map<BakedModel, PitGrass> pitGrass = new IdentityHashMap<>();
-        event.getModels().replaceAll((id, model) -> {
-            if (!(id instanceof ModelResourceLocation location) || !Witchery.MODID.equals(id.getNamespace())
-                    || "inventory".equals(location.getVariant())) return model;
-            return switch (id.getPath()) {
-                case "stockade", "icestockade" -> stockades.computeIfAbsent(model, Stockade::new);
-                case "pitgrass" -> pitGrass.computeIfAbsent(model, PitGrass::new);
-                default -> model;
-            };
-        });
+        var models = event.getModels();
+        for (String path : List.of("stockade", "icestockade", "pitgrass")) {
+            var block = WitcheryBlocks.getRequired(path).get();
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                var id = BlockModelShaper.stateToModelLocation(state);
+                var model = models.get(id);
+                if (model == null) continue;
+                models.put(id, path.equals("pitgrass") ? pitGrass.computeIfAbsent(model, PitGrass::new)
+                        : stockades.computeIfAbsent(model, Stockade::new));
+            }
+        }
     }
 
     private static final class Stockade extends BakedModelWrapper<BakedModel> {
