@@ -97,12 +97,12 @@ public final class PriorIncarnation {
         data.put(INVENTORY, items);
     }
 
-    public static boolean pickUp(Inventory inventory, ItemStack stack) {
+    public static boolean insertDeathDrop(Inventory inventory, int slot, ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(USER, Tag.TAG_STRING)) return inventory.add(stack);
+        if (tag == null || !tag.contains(USER, Tag.TAG_STRING)) return inventory.add(slot, stack);
         ItemStack clean = stack.copy();
         removeMarker(clean);
-        boolean pickedUp = inventory.add(clean);
+        boolean pickedUp = inventory.add(slot, clean);
         // Inventory.add can move part of a stack before returning false.
         stack.setCount(clean.getCount());
         return pickedUp;

@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,6 +71,32 @@ public final class LegacyPriorIncarnationImportTests {
         } finally {
             FileUtils.deleteDirectory(root.toFile());
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "qa_coven_arena")
+    public static void pickupCleansDeathMarkersOnlyFromItemsThatFit(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        player.getAbilities().instabuild = false;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.items.size(); slot++) {
+            inventory.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        var keepsake = new ItemStack(Items.APPLE, 63);
+        keepsake.getOrCreateTag().putBoolean("Keepsake", true);
+        inventory.setItem(0, keepsake);
+        var deathDrop = keepsake.copyWithCount(3);
+        deathDrop.getOrCreateTag().putString("WITCPriIncUsr", player.getGameProfile().getName());
+        var entity = new ItemEntity(helper.getLevel(), 0, 0, 0, deathDrop);
+        entity.playerTouch(player);
+
+        helper.assertTrue(inventory.getItem(0).getCount() == 64
+                        && inventory.getItem(0).getOrCreateTag().getBoolean("Keepsake")
+                        && !inventory.getItem(0).getOrCreateTag().contains("WITCPriIncUsr"),
+                "The item accepted by the inventory must stack and keep its unrelated data");
+        helper.assertTrue(!entity.isRemoved() && entity.getItem().getCount() == 2
+                        && entity.getItem().getOrCreateTag().contains("WITCPriIncUsr"),
+                "The two items left on the ground must remain eligible for death recovery");
         helper.succeed();
     }
 
