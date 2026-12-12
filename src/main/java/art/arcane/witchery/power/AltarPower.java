@@ -32,7 +32,8 @@ public final class AltarPower {
                     continue;
                 }
                 var entities = chunk.getBlockEntities();
-                if (entities.size() > chunk.getSections().length && !mayContainAltar(chunk)) continue;
+                if (entities.size() > chunk.getSections().length && AltarNature.usesSectionStates(chunk)
+                        && !mayContainAltar(chunk)) continue;
                 for (BlockEntity blockEntity : entities.values()) {
                     if (blockEntity instanceof AltarBlockEntity altar) {
                         double distance = altar.getBlockPos().distSqr(pos);
