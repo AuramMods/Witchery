@@ -1,5 +1,6 @@
 package art.arcane.witchery.power;
 
+import art.arcane.witchery.block.AltarBlock;
 import art.arcane.witchery.block.entity.AltarBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -30,7 +31,9 @@ public final class AltarPower {
                 if (chunk == null) {
                     continue;
                 }
-                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                var entities = chunk.getBlockEntities();
+                if (entities.size() > chunk.getSections().length && !mayContainAltar(chunk)) continue;
+                for (BlockEntity blockEntity : entities.values()) {
                     if (blockEntity instanceof AltarBlockEntity altar) {
                         double distance = altar.getBlockPos().distSqr(pos);
                         if (distance <= nearestDistance && altar.isInRange(pos) && altar.isCore(level)) {
@@ -42,6 +45,13 @@ public final class AltarPower {
             }
         }
         return closest;
+    }
+
+    private static boolean mayContainAltar(LevelChunk chunk) {
+        for (var section : chunk.getSections()) {
+            if (!section.hasOnlyAir() && section.maybeHas(state -> state.getBlock() instanceof AltarBlock)) return true;
+        }
+        return false;
     }
 
     public static final class WorkstationSource {
