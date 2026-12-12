@@ -44,12 +44,20 @@ public final class AltarNature {
                 int chunkMaxX = Math.min(maxX, SectionPos.sectionToBlockCoord(chunkX, 15));
                 int chunkMinZ = Math.max(minZ, SectionPos.sectionToBlockCoord(chunkZ));
                 int chunkMaxZ = Math.min(maxZ, SectionPos.sectionToBlockCoord(chunkZ, 15));
-                for (BlockPos pos : BlockPos.betweenClosed(chunkMinX, minY, chunkMinZ, chunkMaxX, maxY, chunkMaxZ)) {
-                    BlockState state = chunk.getBlockState(pos);
-                    if (state.isAir()) continue;
-                    // The original still-water block included settled flow at nonzero levels.
-                    if (state.is(Blocks.WATER) && chunk.getFluidTicks().hasScheduledTick(pos, state.getFluidState().getType())) continue;
-                    count(counts, state);
+                boolean sectionBacked = usesSectionStates(chunk);
+                for (int bottom = minY; bottom <= maxY; ) {
+                    int sectionY = SectionPos.blockToSectionCoord(bottom);
+                    int top = sectionBacked ? Math.min(SectionPos.sectionToBlockCoord(sectionY, 15), maxY) : maxY;
+                    if (!sectionBacked || !chunk.getSection(chunk.getSectionIndexFromSectionY(sectionY)).hasOnlyAir()) {
+                        for (BlockPos pos : BlockPos.betweenClosed(chunkMinX, bottom, chunkMinZ, chunkMaxX, top, chunkMaxZ)) {
+                            BlockState state = chunk.getBlockState(pos);
+                            if (state.isAir()) continue;
+                            // The original still-water block included settled flow at nonzero levels.
+                            if (state.is(Blocks.WATER) && chunk.getFluidTicks().hasScheduledTick(pos, state.getFluidState().getType())) continue;
+                            count(counts, state);
+                        }
+                    }
+                    bottom = top + 1;
                 }
             }
         }
@@ -60,6 +68,11 @@ public final class AltarNature {
                 - counts.getOrDefault(sources.get(Blocks.RED_MUSHROOM_BLOCK), 0);
         counts.computeIfPresent(sources.get(Blocks.MUSHROOM_STEM), (source, count) -> Math.min(count, unusedMushroomSlots));
         return counts.entrySet().stream().mapToInt(entry -> entry.getKey().power() * entry.getValue()).sum();
+    }
+
+    static boolean usesSectionStates(LevelChunk chunk) {
+        // Debug worlds synthesize blocks, and chunk subclasses can override getBlockState.
+        return chunk.getClass() == LevelChunk.class && !chunk.getLevel().isDebug();
     }
 
     private static void count(Map<Source, Integer> counts, BlockState state) {
