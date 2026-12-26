@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class AltarPower {
     private AltarPower() {
     }
@@ -25,6 +28,7 @@ public final class AltarPower {
         int range = AltarBlockEntity.MAX_RANGE;
         AltarBlockEntity closest = null;
         double nearestDistance = range * range;
+        Map<BlockPos, AltarBlockEntity> cores = new HashMap<>();
         for (int x = SectionPos.blockToSectionCoord(pos.getX() - range); x <= SectionPos.blockToSectionCoord(pos.getX() + range); x++) {
             for (int z = SectionPos.blockToSectionCoord(pos.getZ() - range); z <= SectionPos.blockToSectionCoord(pos.getZ() + range); z++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
@@ -37,7 +41,7 @@ public final class AltarPower {
                 for (BlockEntity blockEntity : entities.values()) {
                     if (blockEntity instanceof AltarBlockEntity altar) {
                         double distance = altar.getBlockPos().distSqr(pos);
-                        if (distance <= nearestDistance && altar.isInRange(pos) && altar.isCore(level)) {
+                        if (distance <= nearestDistance && altar.isInRange(pos) && altar.isCore(level, cores)) {
                             nearestDistance = distance;
                             closest = altar;
                         }
@@ -79,7 +83,7 @@ public final class AltarPower {
             AltarBlockEntity source = find(level, pos);
             // A burning machine keeps a newly selected altar for one more tick.
             cachedPos = source != null && !source.getBlockPos().equals(cachedPos) ? source.getBlockPos() : null;
-            return cost == 0 || source != null && source.consumePower(cost);
+            return cost == 0 || source != null && source.consumeFromCore(cost);
         }
 
         @Nullable

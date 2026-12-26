@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public final class AltarBlockEntity extends BlockEntity {
@@ -222,14 +223,29 @@ public final class AltarBlockEntity extends BlockEntity {
         return resolveCore(server) == this;
     }
 
+    /** The same answer for a search that meets every block of an altar. The structure is walked once and kept in the map. */
+    public boolean isCore(ServerLevel server, Map<BlockPos, AltarBlockEntity> cores) {
+        if (!cores.containsKey(worldPosition)) {
+            List<BlockPos> members = AltarBlock.members(server, worldPosition);
+            AltarBlockEntity core = resolveCore(server, members);
+            cores.put(worldPosition, core);
+            for (BlockPos member : members) cores.put(member, core);
+        }
+        return cores.get(worldPosition) == this;
+    }
+
     public boolean isInRange(BlockPos target) {
         return worldPosition.distSqr(target) <= range * range;
     }
 
     public boolean consumePower(float amount) {
-        if (!(level instanceof ServerLevel server) || !Float.isFinite(amount) || amount < 0 || power < amount || !isCore(server)) {
-            return false;
-        }
+        return level instanceof ServerLevel server && Float.isFinite(amount) && amount >= 0 && power >= amount && isCore(server)
+                && consumeFromCore(amount);
+    }
+
+    /** Takes power for a caller that has just found out, in the same call, that this is the core of a whole altar. */
+    public boolean consumeFromCore(float amount) {
+        if (!Float.isFinite(amount) || amount < 0 || power < amount) return false;
         power -= amount;
         setChanged();
         return true;
