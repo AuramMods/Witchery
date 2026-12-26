@@ -123,7 +123,7 @@ public final class ProtectionRites {
 
         private boolean consumePower(ServerLevel level, BlockPos heart) {
             powerSource = AltarPower.upkeepSource(level, heart, powerSource);
-            return powerSource != null && powerSource.consumePower(kind.power);
+            return powerSource != null && powerSource.consumeFromCore(kind.power);
         }
 
         private void refreshBarrier(ServerLevel level, BlockPos target) {
