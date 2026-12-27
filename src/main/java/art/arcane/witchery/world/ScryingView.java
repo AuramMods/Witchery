@@ -94,6 +94,8 @@ public final class ScryingView {
 
     @Nullable
     public static Entity camera(ServerPlayer player) {
+        // Asked for every tracked entity each time a player moves, and hardly ever is anybody scrying.
+        if (ACTIVE.isEmpty()) return null;
         View view = ACTIVE.get(player);
         return view == null || player.level() != view.level() ? null : view.camera();
     }
